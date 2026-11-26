@@ -17,7 +17,7 @@
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($tours as $tour)
                     <article class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                        <a href="{{ url('/'.$locale.'/tours/'.$tour['slug']) }}" class="group block rounded-xl {{ $focus }}">
+                        <a href="{{ route('tour', ['locale' => $locale, 'slug' => $tour['slug']]) }}" class="group block rounded-xl {{ $focus }}">
                             @if ($tour['image'])
                                 <img
                                     src="{{ $tour['image'] }}"

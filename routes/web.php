@@ -3,6 +3,7 @@
 use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\TourController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +22,8 @@ Route::prefix('{locale}')
     ->where(['locale' => 'es|en'])
     ->group(function () {
         Route::get('/', HomeController::class)->name('home');
+
+        Route::get('tours/{slug}', [TourController::class, 'show'])->name('tour');
 
         Route::get('contact', [PageController::class, 'contact'])->name('contact');
 
