@@ -99,15 +99,24 @@
                 </div>
 
                 <div class="flex items-center gap-3 text-slate-700">
-                    @if (Route::has('login'))
-                        <a href="{{ route('login') }}" class="rounded hover:text-teal-800 {{ $focus }}">{{ __('site.auth.login') }}</a>
-                    @endif
-                    @if (Route::has('register'))
-                        <a href="{{ route('register') }}" class="rounded hover:text-teal-800 {{ $focus }}">{{ __('site.auth.register') }}</a>
-                    @endif
-                    @if (Route::has('account'))
-                        <a href="{{ route('account') }}" class="rounded hover:text-teal-800 {{ $focus }}">{{ __('site.auth.account') }}</a>
-                    @endif
+                    @auth
+                        @if (Route::has('account'))
+                            <a href="{{ route('account') }}" class="rounded hover:text-teal-800 {{ $focus }}">{{ __('site.auth.account') }}</a>
+                        @endif
+                        @if (Route::has('logout'))
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="rounded hover:text-teal-800 {{ $focus }}">{{ __('site.auth.logout') }}</button>
+                            </form>
+                        @endif
+                    @else
+                        @if (Route::has('login'))
+                            <a href="{{ route('login') }}" class="rounded hover:text-teal-800 {{ $focus }}">{{ __('site.auth.login') }}</a>
+                        @endif
+                        @if (Route::has('register'))
+                            <a href="{{ route('register') }}" class="rounded hover:text-teal-800 {{ $focus }}">{{ __('site.auth.register') }}</a>
+                        @endif
+                    @endauth
                 </div>
             </div>
         </div>

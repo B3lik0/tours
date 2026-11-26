@@ -22,6 +22,7 @@ return [
         'login' => 'Log in',
         'register' => 'Create account',
         'account' => 'My account',
+        'logout' => 'Log out',
     ],
     'cart' => [
         'label' => 'Cart',
