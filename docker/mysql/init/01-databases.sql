@@ -1,0 +1,6 @@
+CREATE DATABASE IF NOT EXISTS tours CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS tours_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+GRANT ALL PRIVILEGES ON tours.* TO 'tours'@'%';
+GRANT ALL PRIVILEGES ON tours_test.* TO 'tours'@'%';
+FLUSH PRIVILEGES;
