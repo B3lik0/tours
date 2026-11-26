@@ -12,6 +12,10 @@ class SetLocale
     {
         $locale = $request->route('locale');
 
+        if (! is_string($locale) || ! in_array($locale, ['es', 'en'], true)) {
+            $locale = $request->session()->get('locale');
+        }
+
         if (is_string($locale) && in_array($locale, ['es', 'en'], true)) {
             app()->setLocale($locale);
             $request->session()->put('locale', $locale);

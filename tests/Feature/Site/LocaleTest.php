@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Site;
 
+use App\Http\Middleware\SetLocale;
+use Illuminate\Http\Request;
 use Tests\TestCase;
 
 class LocaleTest extends TestCase
@@ -60,5 +62,17 @@ class LocaleTest extends TestCase
     public function test_invalid_currency_returns_not_found(): void
     {
         $this->get('/es/currency/EUR')->assertNotFound();
+    }
+
+    public function test_middleware_uses_the_session_locale_when_the_route_has_none(): void
+    {
+        session(['locale' => 'en']);
+
+        $request = Request::create('/livewire/update', 'POST');
+        $request->setLaravelSession(session()->driver());
+
+        (new SetLocale)->handle($request, fn () => response('ok'));
+
+        $this->assertSame('en', app()->getLocale());
     }
 }
