@@ -4,7 +4,8 @@
 @endphp
 
 <x-layouts.app :title="$tourName" :description="$content['summary']">
-    <div class="space-y-10">
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div class="space-y-10">
         <div>
             <a href="{{ route('home', ['locale' => $locale]) }}" class="rounded text-sm font-medium text-teal-800 hover:underline {{ $focus }}">
                 &larr; {{ __('tour.back') }}
@@ -133,5 +134,10 @@
                 {{ __('tour.cancellation_policy', ['hours' => $tour->cancellation_hours]) }}
             </p>
         </section>
+        </div>
+
+        <aside class="lg:sticky lg:top-6 lg:self-start">
+            <livewire:booking-widget :tour="$tour" />
+        </aside>
     </div>
 </x-layouts.app>
