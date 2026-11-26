@@ -38,3 +38,5 @@ Route::prefix('{locale}')
             ->whereIn('page', ['terms', 'privacy', 'cookies'])
             ->name('legal');
     });
+
+require __DIR__.'/auth.php';
