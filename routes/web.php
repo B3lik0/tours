@@ -1,7 +1,31 @@
 <?php
 
+use App\Http\Controllers\CurrencyController;
+use App\Http\Controllers\PageController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', function (Request $request) {
+    $locale = 'es';
+    $acceptLanguage = trim((string) $request->headers->get('Accept-Language'));
+
+    if ($acceptLanguage !== '') {
+        $locale = $request->getPreferredLanguage(['es', 'en']) === 'en' ? 'en' : 'es';
+    }
+
+    return redirect('/'.$locale);
 });
+
+Route::prefix('{locale}')
+    ->where(['locale' => 'es|en'])
+    ->group(function () {
+        Route::get('contact', [PageController::class, 'contact'])->name('contact');
+
+        Route::get('currency/{currency}', CurrencyController::class)
+            ->whereIn('currency', ['MXN', 'USD'])
+            ->name('currency.switch');
+
+        Route::get('{page}', [PageController::class, 'legal'])
+            ->whereIn('page', ['terms', 'privacy', 'cookies'])
+            ->name('legal');
+    });
