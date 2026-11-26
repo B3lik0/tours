@@ -103,7 +103,7 @@ Fuentes: página de inicio de amigotours.com/es y dos capturas de la página de 
 - Códigos promocionales.
 - Facturación electrónica (CFDI) integrada al sistema, con proveedor por elegir entre los candidatos FackT, Facturama y CONTPAQi (ninguno evaluado aún): reemplaza la solicitud por correo del MVP (6.13) con captura de datos fiscales en el checkout o autofactura.
 - Carga masiva de tours (CSV).
-- Blog / guías de viaje; correos de carrito abandonado.
+- Blog / guías de viaje (ADM-28); correos de carrito abandonado.
 - Panel de métricas para el admin; captcha en el checkout.
 
 ### Fase 3
@@ -231,6 +231,18 @@ El panel es parte central del MVP: el negocio debe operar sin intervención de d
 | ADM-8 | Un tour con reservas no se puede borrar; solo archivar | P0 |
 | ADM-23 | Marcar o desmarcar un tour como recomendado y fijar su orden de recomendación (solo `admin`). Hasta que exista el panel, la marca se carga con el seed | P0 |
 
+#### Contenido del sitio (CMS ligero)
+
+Además del tour, el equipo edita desde el panel los textos fijos del sitio, sin intervención de desarrollo. No es un CMS general: solo las páginas y ajustes listados; el blog es Fase 2.
+
+| ID | Requisito | Prioridad |
+|----|-----------|-----------|
+| ADM-24 | **Páginas editables** en ES/EN: términos, privacidad, cancelación y reembolso, cookies y contacto, más los textos de la portada (título y subtítulo). Cada página tiene slug, título y cuerpo por idioma, con formato básico (títulos, listas, enlaces, negritas) saneado en el servidor; si falta una traducción se muestra la del otro idioma (I18-1) | P0 |
+| ADM-25 | Estado de cada página (`borrador` / `publicado`): `staff` edita, **solo `admin` publica**. Las páginas legales no se pueden eliminar, solo editar; hasta que haya contenido publicado, el sitio muestra el texto provisional de los archivos de traducción | P0 |
+| ADM-26 | **Ajustes del sitio**: correo y teléfono de contacto, enlace de WhatsApp, enlaces a redes sociales y buzón interno de avisos y de facturación (CON-1, EML-3, FAC-2). Solo `admin` | P0 |
+| ADM-27 | Los cambios en páginas y ajustes quedan en el registro de auditoría (ADM-19) | P0 |
+| ADM-28 | Blog / guías de viaje con el mismo editor | Fase 2 |
+
 #### Precios
 
 | ID | Requisito | Prioridad |
@@ -324,8 +336,8 @@ Aproximación conocida: la parte fija de la comisión es por transacción, no po
 |----|-----------|-----------|
 | I18-1 | Interfaz y contenido en ES y EN; si falta una traducción, se muestra la del otro idioma | P0 |
 | SEO-1 | Página del tour renderizada en servidor, sitemap y datos estructurados (`Product`, `Offer`) | P0 |
-| LEG-1 | Términos, privacidad, cancelación y reembolso, cookies, con banner de consentimiento | P0 |
-| CON-1 | Página de contacto y enlace de WhatsApp configurable | P0 |
+| LEG-1 | Términos, privacidad, cancelación y reembolso, cookies, con banner de consentimiento; el texto se edita desde el panel (ADM-24) | P0 |
+| CON-1 | Página de contacto y enlace de WhatsApp configurable desde los ajustes del sitio (ADM-26) | P0 |
 | ANA-1 | Analítica básica de embudo: vista del tour, inicio de pago, pago completado | P0 |
 
 ### 6.13 Solicitud de factura (provisional, mientras se define el sistema de facturación)
@@ -418,6 +430,9 @@ La tabla `tour` ya existe aunque el MVP tenga un solo tour, y las órdenes ya us
 | `refund` | id, order_id, order_item_id nullable, payment_id, monto, moneda, estado, stripe_refund_id, clave_idempotencia, motivo |
 | `price_history` | entidad (precio de categoría, de salida o porcentaje), id, moneda, anterior, nuevo, changed_by, changed_at |
 | `audit_log` | actor, acción, entidad, antes/después, fecha |
+| `page` | id, slug (único), estado (`borrador` / `publicado`), es_legal, updated_by, updated_at |
+| `page_traduccion` | page_id, idioma, título, cuerpo |
+| `site_setting` | clave (única), valor (texto), updated_by, updated_at |
 | `users` | tabla de usuarios de Laravel, ampliada con rol_id (catálogo `rol`: `customer` / `staff` / `admin`), idioma, activo |
 
 Los importes se guardan como enteros en la unidad menor de la moneda; los porcentajes, en puntos base. Las líneas de la orden guardan copia de los precios al momento de la compra.
