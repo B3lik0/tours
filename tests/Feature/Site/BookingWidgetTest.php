@@ -21,6 +21,7 @@ class BookingWidgetTest extends TestCase
         parent::setUp();
 
         $this->seed();
+        $this->withoutVite();
         $this->app->setLocale('es');
         session(['currency' => 'MXN']);
     }
@@ -73,6 +74,10 @@ class BookingWidgetTest extends TestCase
 
         $this->assertSame(1, $cart->count());
         $this->assertSame(300000, $cart->summary()['total']);
+
+        $this->get(route('cart', ['locale' => 'es']))
+            ->assertOk()
+            ->assertSee('La reserva se agregó al carrito.');
     }
 
     public function test_booking_requires_at_least_the_configured_minimum_people(): void
