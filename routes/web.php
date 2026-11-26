@@ -25,6 +25,9 @@ Route::prefix('{locale}')
 
         Route::get('tours/{slug}', [TourController::class, 'show'])->name('tour');
 
+        Route::view('cart', 'cart')->name('cart');
+        Route::view('checkout', 'checkout')->name('checkout');
+
         Route::get('contact', [PageController::class, 'contact'])->name('contact');
 
         Route::get('currency/{currency}', CurrencyController::class)

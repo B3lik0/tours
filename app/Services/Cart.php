@@ -266,6 +266,9 @@ final class Cart
             $lines[] = [
                 'departure' => $departure,
                 'tour' => $departure->tour,
+                'tour_name' => TourContent::field($departure->tour, 'name') ?? $departure->tour->slug,
+                'date' => Format::date($departure->starts_at, $departure->tour->timezone),
+                'time' => Format::time($departure->starts_at, $departure->tour->timezone),
                 'participants' => $participants,
                 'subtotal' => $participantsTotal,
                 'remaining' => $remaining,
