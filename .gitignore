@@ -21,3 +21,16 @@
 
 .DS_Store
 Thumbs.db
+
+# Laravel
+/.codex
+/.cursor/
+/.phpactor.json
+/.phpunit.cache
+/.zed
+/_ide_helper.php
+/public/fonts-manifest.dev.json
+/storage/framework/maintenance.php
+Homestead.json
+Homestead.yaml
+
