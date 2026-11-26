@@ -1,0 +1,43 @@
+# Migración a Laravel: reservas de tours sobre el VPS con cPanel
+
+Objetivo: reimplementar en Laravel el flujo ya validado en el prototipo Node (`tours-app`), para poder desplegarlo en el VPS con cPanel.
+Rama de integración: `testing`. Estrategia de entrega: commits locales, merge local a `testing`, sin push a `main`. Ejecución: workers de OpenCode con el modelo `opencode-go/deepseek-v4.1-flash`, un worker nuevo por tarea (contexto limpio).
+
+## Specs
+
+- S1. Decisión de tecnología: "Migrar a Laravel (Recomendado)", tomada tras: "solo contamos con un vps con cpanel, se podria realizar las configuraciones ahi o migrarar de tecnologia a laravel?".
+- S2. Restricciones del servidor: "no tengo acceso root; nada de informacion del vps mas que ram 15.44% y disk al 25%; sistema linux; node v22.23.5, php 8.4.28 y ofrece mysql". Implica: sin Docker en producción, sin procesos permanentes, MySQL.
+- S3. Repositorio aparte: "mejor en otro repositorio, asi podemos mandar lo trabajado y que ahi parta de cero". Repo: `https://github.com/B3lik0/tours.git`.
+- S4. Alcance funcional: el del `docs/PRD.md` (MVP: portada con tarjetas y recomendados, tour con selector de fecha, hora y participantes por categoría, carrito, login, pago con Stripe en MXN y USD, correo de confirmación, y el panel de administración). La ruta ya demostrada en el prototipo: login, carrito, hora y participantes, Stripe, webhook y correo.
+
+## Decisiones por defecto (el usuario puede vetarlas)
+
+- Laravel estable más reciente compatible con PHP 8.4; un solo proyecto en la raíz del repositorio.
+- Front: Blade, Livewire y Alpine, con Tailwind compilado por Vite (los recursos se compilan en local o en CI y se suben compilados).
+- Autenticación de Laravel (sin Supabase); roles con catálogo `rol`; Socialite para Google y Facebook más adelante.
+- Carrito guardado en la sesión del servidor (cambia el PRD, que lo tenía en el navegador; se actualizará al confirmarlo).
+- Stripe con `stripe-php` directo, sin Cashier (las órdenes son propias).
+- Panel de administración: se evalúa Filament para acelerar el CRUD.
+- Pruebas contra MySQL; entorno local con Docker (php-fpm, nginx, mysql); despliegue a cPanel por Git de cPanel o `rsync`, con cron para el programador de Laravel.
+- Reglas de `AGENTS.md`: migraciones sin ENUM ni JSON relacional, tablas en singular, catálogos con `activo`.
+
+## Tasks
+
+| ID | Specs | Tarea | Depende de | Ruta | Estado | Commit |
+|----|-------|-------|-----------|------|--------|--------|
+| L0 | S1, S2 | Proyecto Laravel base, Livewire, Tailwind y Vite, pruebas, entorno local con Docker y `.env.example` | | delegada | pendiente | |
+| L1 | S4 | Migraciones, modelos y seeders: catálogos, 3 tours de ejemplo, categorías y precios MXN y USD, salidas, recomendados, órdenes, pagos y bloqueos de cupo | L0 | delegada | pendiente | |
+| L2 | S4 | Sitio público: idiomas ES y EN, portada, página del tour, selector, moneda y carrito | L1 | delegada | pendiente | |
+| L3 | S4 | Autenticación: registro, login, verificación, recuperación, roles y página de cuenta | L1 | delegada (en paralelo con L2) | pendiente | |
+| L4 | S4 | Checkout: cupo con bloqueo de filas, sesión de Stripe, webhook idempotente, pago tardío, programador | L2, L3 | delegada | pendiente | |
+| L5 | S4 | Correo de confirmación y aviso interno, con reintento programado | L4 | delegada | pendiente | |
+| L6 | S4 | Panel de administración: tours, categorías, precios con historial, salidas, reservas, reembolsos, recomendados y equipo | L3, L4 | delegada | pendiente | |
+| L7 | S2 | Guía y archivos de despliegue a cPanel, cron y comprobación de límites | L0 | delegada | pendiente | |
+
+## Log
+
+- L1 (2026-11-26, usuario): "solo contamos con un vps con cpanel, se podria realizar las configuraciones ahi o migrarar de tecnologia a laravel?"
+- L2 (2026-11-26, usuario): "no tengo acceso root; nada de informacion del vps mas que ram 15.44% y disk al 25%; sistema linux; node v22.23.5, php 8.4.28 y ofrece mysql"
+- L3 (2026-11-26, usuario): eligió "Migrar a Laravel (Recomendado)".
+- L4 (2026-11-26, usuario): "mejor en otro repositorio, asi podemos mandar lo trabajado y que ahi parta de cero, sube un nivel cd .. y crea https://github.com/B3lik0/tours.git" y "si, copia lo base que tenemos". Se creó la carpeta `C:\xampp\htdocs\tours`, conectada a ese remoto, con el PRD adaptado a Laravel, `AGENTS.md` y este plan. El remoto estaba vacío y es público; no se ha subido nada.
+- L5 (2026-11-26): del prototipo Node se conoce: Stripe de prueba acepta MXN y USD; la API actual exige `allowed_payment_method_types` y no `payment_method_types`; la CLI de Stripe pide `--events`; el cupo se calcula con bloqueo de fila, bloqueos de 35 minutos y sesión de Stripe de 30; el pago tardío sin cupo se reembolsa solo.
