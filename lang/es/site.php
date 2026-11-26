@@ -22,6 +22,7 @@ return [
         'login' => 'Iniciar sesión',
         'register' => 'Crear cuenta',
         'account' => 'Mi cuenta',
+        'logout' => 'Cerrar sesión',
     ],
     'cart' => [
         'label' => 'Carrito',
