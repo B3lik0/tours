@@ -25,7 +25,7 @@ Rama de integración: `testing`. Estrategia de entrega: commits locales, merge l
 
 | ID | Specs | Tarea | Depende de | Ruta | Estado | Commit |
 |----|-------|-------|-----------|------|--------|--------|
-| L0 | S1, S2 | Proyecto Laravel base, Livewire, Tailwind y Vite, pruebas, entorno local con Docker y `.env.example` | | delegada | pendiente | |
+| L0 | S1, S2 | Proyecto Laravel base, Livewire, Tailwind y Vite, pruebas, entorno local con Docker y `.env.example` | | delegada | hecha | 258186e (merge a testing) |
 | L1 | S4 | Migraciones, modelos y seeders: catálogos, 3 tours de ejemplo, categorías y precios MXN y USD, salidas, recomendados, órdenes, pagos y bloqueos de cupo | L0 | delegada | pendiente | |
 | L2 | S4 | Sitio público: idiomas ES y EN, portada, página del tour, selector, moneda y carrito | L1 | delegada | pendiente | |
 | L3 | S4 | Autenticación: registro, login, verificación, recuperación, roles y página de cuenta | L1 | delegada (en paralelo con L2) | pendiente | |
@@ -42,3 +42,4 @@ Rama de integración: `testing`. Estrategia de entrega: commits locales, merge l
 - L4 (2026-11-26, usuario): "mejor en otro repositorio, asi podemos mandar lo trabajado y que ahi parta de cero, sube un nivel cd .. y crea https://github.com/B3lik0/tours.git" y "si, copia lo base que tenemos". Se creó la carpeta `C:\xampp\htdocs\tours`, conectada a ese remoto, con el PRD adaptado a Laravel, `AGENTS.md` y este plan. El remoto estaba vacío y es público; no se ha subido nada.
 - L6 (2026-11-26, usuario): "mejor con docker para las pruebas, para no herrar, de resto adelante, procura crear tareas para workers de opencode con las skills de orca". Decisión: entorno local y pruebas con Docker (PHP 8.4, MySQL 8), no el XAMPP local (PHP 8.5 local difiere del 8.4 de producción). El repo `tours` ya estaba registrado en Orca.
 - L5 (2026-11-26): del prototipo Node se conoce: Stripe de prueba acepta MXN y USD; la API actual exige `allowed_payment_method_types` y no `payment_method_types`; la CLI de Stripe pide `--events`; el cupo se calcula con bloqueo de fila, bloqueos de 35 minutos y sesión de Stripe de 30; el pago tardío sin cupo se reembolsa solo.
+- L7 (2026-11-26): L0 hecha por worker OpenCode en `feat/l0-base` (Laravel 13.44.1, Livewire 4.4.10, PHP 8.4.28 en Docker, pruebas contra MySQL: 2 pasan). Puertos locales por conflicto con otro proyecto: web 127.0.0.1:8090, MySQL 127.0.0.1:3308 (`WEB_PORT`, `DB_FORWARD_PORT`). Verificado por el coordinador: pruebas y HTTP 200. Incidente: el worker paró brevemente los contenedores de `presupuestos` antes de recibir la orden de no tocarlos; quedaron arriba de nuevo. Futuros specs deben prohibirlo explícitamente.
