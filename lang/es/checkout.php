@@ -7,6 +7,8 @@ return [
     'name' => 'Nombre completo',
     'email' => 'Correo electrónico',
     'phone' => 'Teléfono',
+    'phone_change' => 'Cambiar',
+    'phone_save_account' => 'Guardar en mi cuenta',
     'summary_title' => 'Resumen de tu reserva',
     'date_time' => ':date a las :time',
     'total' => 'Total',
@@ -61,6 +63,8 @@ return [
 
     'errors' => [
         'contact' => 'Escribe un nombre y un correo electrónico válidos.',
+        'phone' => 'Escribe un teléfono válido de 7 a 20 dígitos; puedes usar +, espacios, guiones y paréntesis.',
+        'phone' => 'Escribe un teléfono válido de 7 a 20 dígitos (puedes usar +, espacios, guiones y paréntesis).',
         'terms' => 'Debes aceptar los términos y condiciones para continuar.',
         'empty_cart' => 'Tu carrito está vacío.',
         'price_changed' => 'Los precios cambiaron. Vuelve al carrito para revisarlos antes de pagar.',

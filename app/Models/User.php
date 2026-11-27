@@ -21,7 +21,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    protected $fillable = ['name', 'email', 'password', 'rol_id', 'language', 'activo'];
+    protected $fillable = ['name', 'email', 'phone', 'password', 'rol_id', 'language', 'activo'];
 
     protected function casts(): array
     {

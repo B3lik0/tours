@@ -52,7 +52,7 @@ class Login extends Component
         RateLimiter::clear($this->throttleKey());
         session()->regenerate();
 
-        $this->redirectIntended(route('account', ['locale' => $this->locale]));
+        $this->redirectIntended(route('home', ['locale' => $this->locale]));
     }
 
     protected function ensureIsNotRateLimited(): void

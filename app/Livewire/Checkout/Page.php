@@ -2,12 +2,15 @@
 
 namespace App\Livewire\Checkout;
 
+use App\Models\User;
+use App\Services\Account\PhoneNumber;
 use App\Services\Cart;
 use App\Services\Checkout\CheckoutException;
 use App\Services\Checkout\CheckoutService;
 use App\Services\Checkout\CheckoutWarnings;
 use App\Services\Checkout\TicketData;
 use App\Services\Currency;
+use Closure;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
@@ -26,6 +29,15 @@ class Page extends Component
     /** @var array<int, string> */
     public array $acceptedWarnings = [];
 
+    /** Whether the signed-in customer has a phone stored on the account. */
+    public bool $accountHasPhone = false;
+
+    /** Show the editable phone field instead of the read-only account line. */
+    public bool $editingPhone = false;
+
+    /** Opt-in to replace the phone stored on the account while editing. */
+    public bool $savePhoneToAccount = false;
+
     public function mount(): void
     {
         $cart = app(Cart::class)->summary(Currency::current());
@@ -40,7 +52,19 @@ class Page extends Component
             $user = auth()->user();
             $this->name = (string) $user->name;
             $this->email = (string) $user->email;
+
+            if (filled($user->phone)) {
+                $this->accountHasPhone = true;
+                $this->phone = (string) $user->phone;
+            } else {
+                $this->editingPhone = true;
+            }
         }
+    }
+
+    public function editPhone(): void
+    {
+        $this->editingPhone = true;
     }
 
     public function submit(): void
@@ -48,7 +72,7 @@ class Page extends Component
         $this->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255'],
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => $this->phoneRules(),
             'terms' => ['accepted'],
         ]);
 
@@ -76,6 +100,10 @@ class Page extends Component
             return;
         }
 
+        if (auth()->check()) {
+            $this->storePhoneOnAccount(auth()->user());
+        }
+
         $this->redirect($start->redirectUrl);
     }
 
@@ -88,5 +116,42 @@ class Page extends Component
             'warnings' => CheckoutWarnings::forLines($cart['lines']),
             'ticket' => TicketData::fromCart($cart, $this->name, $this->email),
         ]);
+    }
+
+    /**
+     * @return list<string|Closure>
+     */
+    private function phoneRules(): array
+    {
+        $rules = ['required', 'string', 'max:30'];
+
+        if (auth()->check()) {
+            $rules[] = function (string $attribute, mixed $value, Closure $fail): void {
+                if (! PhoneNumber::isValid((string) $value)) {
+                    $fail(__('checkout.errors.phone'));
+                }
+            };
+        }
+
+        return $rules;
+    }
+
+    private function storePhoneOnAccount(User $user): void
+    {
+        $normalized = PhoneNumber::normalize($this->phone);
+
+        if ($normalized === null) {
+            return;
+        }
+
+        if (! $this->accountHasPhone) {
+            $user->update(['phone' => $normalized]);
+
+            return;
+        }
+
+        if ($this->editingPhone && $this->savePhoneToAccount) {
+            $user->update(['phone' => $normalized]);
+        }
     }
 }
