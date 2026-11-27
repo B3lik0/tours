@@ -68,4 +68,41 @@ class CheckoutSuccessPageTest extends CheckoutTestCase
         $this->assertSame(0, Payment::query()->count());
         $this->assertSame(1, Order::query()->count());
     }
+
+    public function test_the_cart_is_emptied_once_the_order_is_confirmed(): void
+    {
+        $departure = $this->departure();
+        $adult = $this->adult($departure->tour);
+        $this->addCart($departure, [$adult->id => 2]);
+
+        $start = $this->startCheckout();
+        $this->stripe->markSessionPaid($start->order->stripe_session_id);
+        $this->webhook($this->completedEvent($start->order->stripe_session_id))->assertOk();
+
+        // The browser keeps the cart in its own session; replay that session on the request.
+        $cartLines = app(\App\Services\Cart::class)->rawLines();
+        $this->assertNotEmpty($cartLines);
+
+        $this->withSession(['cart.lines' => $cartLines])
+            ->get('/es/checkout/success/'.$start->order->fresh()->public_token)
+            ->assertOk()
+            ->assertSessionMissing('cart.lines');
+    }
+
+    public function test_the_cart_is_kept_while_the_order_is_still_unpaid(): void
+    {
+        $departure = $this->departure();
+        $adult = $this->adult($departure->tour);
+        $this->addCart($departure, [$adult->id => 1]);
+
+        $start = $this->startCheckout();
+        $cartLines = app(\App\Services\Cart::class)->rawLines();
+        $this->assertNotEmpty($cartLines);
+
+        $this->withSession(['cart.lines' => $cartLines])
+            ->get('/es/checkout/success/'.$start->order->public_token)
+            ->assertOk()
+            ->assertSee('Pago pendiente')
+            ->assertSessionHas('cart.lines');
+    }
 }
