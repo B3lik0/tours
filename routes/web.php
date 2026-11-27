@@ -3,9 +3,13 @@
 use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\TourController;
+use App\Livewire\Checkout\Page as CheckoutPage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::post('stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
 
 Route::get('/', function (Request $request) {
     $locale = 'es';
@@ -26,7 +30,7 @@ Route::prefix('{locale}')
         Route::get('tours/{slug}', [TourController::class, 'show'])->name('tour');
 
         Route::view('cart', 'cart')->name('cart');
-        Route::view('checkout', 'checkout')->name('checkout');
+        Route::get('checkout', CheckoutPage::class)->name('checkout');
 
         Route::get('contact', [PageController::class, 'contact'])->name('contact');
 
