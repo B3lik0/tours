@@ -34,7 +34,6 @@
         }
     }
 
-    $cartCount = app(\App\Services\Cart::class)->count();
     $focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700';
 @endphp
 <!DOCTYPE html>
@@ -70,8 +69,7 @@
                 @if (Route::has('cart'))
                     <a href="{{ route('cart', ['locale' => $locale]) }}" class="inline-flex items-center gap-1.5 rounded hover:text-teal-800 {{ $focus }}">
                         {{ __('site.nav.cart') }}
-                        <span class="inline-flex min-w-5 items-center justify-center rounded-full bg-teal-700 px-1.5 py-0.5 text-xs font-semibold text-white" aria-hidden="true">{{ $cartCount }}</span>
-                        <span class="sr-only">{{ trans_choice('site.cart.count', $cartCount) }}</span>
+                        <livewire:cart-badge />
                     </a>
                 @endif
             </nav>
