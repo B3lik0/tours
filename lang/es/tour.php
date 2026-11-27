@@ -33,6 +33,19 @@ return [
         'no_dates' => 'No hay fechas disponibles por ahora.',
         'increase' => 'Agregar uno de :name',
         'decrease' => 'Quitar uno de :name',
+        'calendar' => [
+            'label' => 'Calendario de fechas disponibles',
+            'previous_month' => 'Mes anterior',
+            'next_month' => 'Mes siguiente',
+        ],
+        'spots_left' => 'Queda :count lugar|Quedan :count lugares',
+        'sold_out' => 'Sin lugares',
+        'added' => [
+            'title' => 'Agregado al carrito',
+            'intro' => 'Tu reserva se agregó. Revisa el resumen antes de continuar.',
+            'view_cart' => 'Ver carrito',
+            'continue' => 'Seguir explorando',
+        ],
         'errors' => [
             'no_participants' => 'Selecciona al menos un participante.',
             'min_people' => 'La reserva debe ser para al menos :min personas.',

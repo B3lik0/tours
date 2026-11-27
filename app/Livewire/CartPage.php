@@ -22,11 +22,13 @@ class CartPage extends Component
     public function remove(int $departureId): void
     {
         app(Cart::class)->remove($departureId);
+        $this->dispatch('cart-updated');
     }
 
     public function clear(): void
     {
         app(Cart::class)->clear();
+        $this->dispatch('cart-updated');
     }
 
     public function render(): View
@@ -61,6 +63,8 @@ class CartPage extends Component
                 $departureId,
                 array_filter($participants, fn (int $quantity) => $quantity > 0)
             );
+
+            $this->dispatch('cart-updated');
 
             return;
         }

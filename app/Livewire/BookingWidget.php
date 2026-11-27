@@ -10,6 +10,7 @@ use App\Services\Cart;
 use App\Services\Currency;
 use App\Services\Format;
 use App\Services\PriceResolver;
+use App\Services\TourContent;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Locked;
@@ -17,6 +18,8 @@ use Livewire\Component;
 
 class BookingWidget extends Component
 {
+    private const LOW_CAPACITY = 5;
+
     #[Locked]
     public Tour $tour;
 
@@ -26,6 +29,13 @@ class BookingWidget extends Component
 
     /** @var array<int, int> */
     public array $quantities = [];
+
+    public bool $showAddedModal = false;
+
+    /** @var array<string, mixed> */
+    public array $addedBooking = [];
+
+    private ?Collection $openCache = null;
 
     private ?Collection $eligibleCache = null;
 
@@ -38,30 +48,33 @@ class BookingWidget extends Component
             ->mapWithKeys(fn (ParticipantCategory $category) => [$category->id => 0])
             ->all();
 
-        $this->date = (string) (array_key_first($this->dates()) ?? '');
+        $this->date = (string) ($this->availableDates()[0] ?? '');
+        $this->departureId = $this->firstAvailableSlot();
+    }
 
-        $firstDeparture = array_key_first($this->times());
-        $this->departureId = $firstDeparture === null ? null : (int) $firstDeparture;
+    public function selectDate(string $date): void
+    {
+        $this->date = $date;
+        $this->syncSelection();
+    }
+
+    public function selectDeparture(int $departureId): void
+    {
+        $this->departureId = $departureId;
+        $this->updatedDepartureId();
     }
 
     public function updatedDate(): void
     {
-        if (! array_key_exists($this->date, $this->dates())) {
-            $this->date = (string) (array_key_first($this->dates()) ?? '');
-        }
-
-        $firstDeparture = array_key_first($this->times());
-        $this->departureId = $firstDeparture === null ? null : (int) $firstDeparture;
-        $this->resetValidation();
+        $this->syncSelection();
     }
 
     public function updatedDepartureId(): void
     {
-        $times = $this->times();
+        $available = $this->availableSlotIds();
 
-        if ($this->departureId === null || ! array_key_exists($this->departureId, $times)) {
-            $firstDeparture = array_key_first($times);
-            $this->departureId = $firstDeparture === null ? null : (int) $firstDeparture;
+        if ($this->departureId === null || ! in_array($this->departureId, $available, true)) {
+            $this->departureId = $available[0] ?? null;
         }
 
         $this->resetValidation();
@@ -90,6 +103,7 @@ class BookingWidget extends Component
     public function addToCart(): void
     {
         $this->resetValidation();
+        $this->showAddedModal = false;
 
         $departure = $this->selectedDeparture();
         $error = $this->validationError($departure);
@@ -109,7 +123,28 @@ class BookingWidget extends Component
 
         session()->flash('cart_added', __('cart.added'));
 
-        $this->redirect(route('cart', ['locale' => app()->getLocale()]));
+        $this->addedBooking = $this->addedBookingSummary($departure, $participants);
+        $this->showAddedModal = true;
+
+        $this->dispatch('cart-updated');
+    }
+
+    public function closeAddedModal(): void
+    {
+        $this->showAddedModal = false;
+        $this->addedBooking = [];
+    }
+
+    public function continueExploring(): void
+    {
+        $this->closeAddedModal();
+
+        $this->quantities = $this->categories()
+            ->mapWithKeys(fn (ParticipantCategory $category) => [$category->id => 0])
+            ->all();
+
+        $this->date = (string) ($this->availableDates()[0] ?? '');
+        $this->syncSelection();
     }
 
     /**
@@ -125,36 +160,68 @@ class BookingWidget extends Component
     }
 
     /**
-     * @return array<string, string>
+     * @return array<int, string>
      */
-    public function dates(): array
+    public function availableDates(): array
     {
         $dates = [];
 
         foreach ($this->eligibleDepartures() as $departure) {
-            $key = $this->dateKey($departure);
-            $dates[$key] ??= Format::date($departure->starts_at, $this->tour->timezone);
+            $dates[$this->dateKey($departure)] = true;
         }
+
+        $dates = array_keys($dates);
+        sort($dates);
 
         return $dates;
     }
 
-    /**
-     * @return array<int, string>
-     */
-    public function times(): array
+    public function firstMonth(): ?string
     {
-        $times = [];
+        $dates = $this->availableDates();
 
-        foreach ($this->eligibleDepartures() as $departure) {
+        return $dates === [] ? null : substr($dates[0], 0, 7);
+    }
+
+    public function lastMonth(): ?string
+    {
+        $dates = $this->availableDates();
+
+        return $dates === [] ? null : substr($dates[count($dates) - 1], 0, 7);
+    }
+
+    public function today(): string
+    {
+        return now()->setTimezone($this->tour->timezone)->format('Y-m-d');
+    }
+
+    /**
+     * Every open departure of the selected date, including full ones so they
+     * can be shown as disabled.
+     *
+     * @return array<int, array{id: int, label: string, remaining: int, low: bool, full: bool}>
+     */
+    public function timeSlots(): array
+    {
+        $slots = [];
+
+        foreach ($this->openDepartures() as $departure) {
             if ($this->dateKey($departure) !== $this->date) {
                 continue;
             }
 
-            $times[$departure->id] = Format::time($departure->starts_at, $this->tour->timezone);
+            $remaining = Availability::remaining($departure);
+
+            $slots[] = [
+                'id' => $departure->id,
+                'label' => Format::time($departure->starts_at, $this->tour->timezone),
+                'remaining' => $remaining,
+                'low' => $remaining > 0 && $remaining <= self::LOW_CAPACITY,
+                'full' => $remaining === 0,
+            ];
         }
 
-        return $times;
+        return $slots;
     }
 
     public function selectedDeparture(): ?Departure
@@ -163,8 +230,9 @@ class BookingWidget extends Component
             return null;
         }
 
-        return $this->eligibleDepartures()->first(
+        return $this->openDepartures()->first(
             fn (Departure $departure) => $departure->id === (int) $this->departureId
+                && $this->dateKey($departure) === $this->date
         );
     }
 
@@ -229,16 +297,92 @@ class BookingWidget extends Component
         return view('livewire.booking-widget');
     }
 
+    private function syncSelection(): void
+    {
+        if (! in_array($this->date, $this->availableDates(), true)) {
+            $this->date = (string) ($this->availableDates()[0] ?? '');
+        }
+
+        $available = $this->availableSlotIds();
+
+        if ($this->departureId === null || ! in_array($this->departureId, $available, true)) {
+            $this->departureId = $available[0] ?? null;
+        }
+
+        $this->resetValidation();
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function availableSlotIds(): array
+    {
+        return array_values(array_map(
+            fn (array $slot) => $slot['id'],
+            array_filter($this->timeSlots(), fn (array $slot) => ! $slot['full'])
+        ));
+    }
+
+    private function firstAvailableSlot(): ?int
+    {
+        return $this->availableSlotIds()[0] ?? null;
+    }
+
+    /**
+     * @param  array<int|string, int>  $participants
+     * @return array<string, mixed>
+     */
+    private function addedBookingSummary(Departure $departure, array $participants): array
+    {
+        $currency = Currency::current();
+        $lines = [];
+        $subtotal = 0;
+
+        foreach ($this->categories() as $category) {
+            $quantity = (int) ($participants[$category->id] ?? 0);
+
+            if ($quantity === 0) {
+                continue;
+            }
+
+            $lineSubtotal = ($this->unitPrice($category) ?? 0) * $quantity;
+            $subtotal += $lineSubtotal;
+
+            $lines[] = [
+                'name' => TourContent::categoryName($category),
+                'quantity' => $quantity,
+                'subtotal' => $lineSubtotal,
+            ];
+        }
+
+        return [
+            'tour_name' => TourContent::field($this->tour, 'name') ?? $this->tour->slug,
+            'date' => Format::date($departure->starts_at, $this->tour->timezone),
+            'time' => Format::time($departure->starts_at, $this->tour->timezone),
+            'participants' => $lines,
+            'subtotal' => $subtotal,
+            'currency' => $currency,
+        ];
+    }
+
+    /**
+     * @return Collection<int, Departure>
+     */
+    private function openDepartures(): Collection
+    {
+        return $this->openCache ??= $this->tour->departures()
+            ->where('estado_codigo', 'abierta')
+            ->where('starts_at', '>', now()->addHours($this->tour->booking_cutoff_hours))
+            ->orderBy('starts_at')
+            ->get();
+    }
+
     /**
      * @return Collection<int, Departure>
      */
     private function eligibleDepartures(): Collection
     {
-        return $this->eligibleCache ??= $this->tour->departures()
-            ->where('estado_codigo', 'abierta')
-            ->where('starts_at', '>', now()->addHours($this->tour->booking_cutoff_hours))
-            ->orderBy('starts_at')
-            ->get()
+        return $this->eligibleCache ??= $this->openDepartures()
             ->filter(fn (Departure $departure) => Availability::remaining($departure) > 0)
             ->values();
     }

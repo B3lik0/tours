@@ -80,6 +80,28 @@ class CartPageTest extends TestCase
             ->assertSee('El precio de Adulto (12+) cambió');
     }
 
+    public function test_cart_page_dispatches_the_cart_updated_event_after_editing_and_clearing(): void
+    {
+        $departure = $this->departure();
+        $adult = $this->adult($departure->tour);
+
+        app(Cart::class)->add($departure->id, [$adult->id => 1]);
+
+        Livewire::test(CartPage::class)
+            ->call('increment', $departure->id, $adult->id)
+            ->assertDispatched('cart-updated');
+
+        Livewire::test(CartPage::class)
+            ->call('remove', $departure->id)
+            ->assertDispatched('cart-updated');
+
+        app(Cart::class)->add($departure->id, [$adult->id => 1]);
+
+        Livewire::test(CartPage::class)
+            ->call('clear')
+            ->assertDispatched('cart-updated');
+    }
+
     public function test_cart_page_blocks_payment_when_capacity_is_gone(): void
     {
         $departure = $this->departure();
