@@ -113,9 +113,20 @@ final class OrderConfirmation
 
     private function confirm(Order $order, StripeSession $session): ConfirmationOutcome
     {
+        return $this->markConfirmed($order, $session, ['pendiente'], ConfirmationOutcome::CONFIRMED);
+    }
+
+    /**
+     * Conditional transition to `confirmada` (only from the given states),
+     * then item confirmation, payment record and hold release.
+     *
+     * @param  list<string>  $fromStates
+     */
+    private function markConfirmed(Order $order, StripeSession $session, array $fromStates, string $outcome): ConfirmationOutcome
+    {
         $updated = Order::query()
             ->whereKey($order->id)
-            ->where('estado_codigo', 'pendiente')
+            ->whereIn('estado_codigo', $fromStates)
             ->update(['estado_codigo' => 'confirmada']);
 
         if ($updated !== 1) {
@@ -130,7 +141,7 @@ final class OrderConfirmation
 
         CapacityHold::query()->where('order_id', $order->id)->delete();
 
-        return new ConfirmationOutcome(ConfirmationOutcome::CONFIRMED);
+        return new ConfirmationOutcome($outcome);
     }
 
     /**
@@ -155,24 +166,7 @@ final class OrderConfirmation
             ->get();
 
         if ($this->canReserveAgain($order)) {
-            $updated = Order::query()
-                ->whereKey($order->id)
-                ->whereIn('estado_codigo', ['pendiente', 'expirada'])
-                ->update(['estado_codigo' => 'confirmada']);
-
-            if ($updated !== 1) {
-                return new ConfirmationOutcome(ConfirmationOutcome::IGNORED);
-            }
-
-            OrderItem::query()
-                ->where('order_id', $order->id)
-                ->update(['estado_codigo' => 'confirmado']);
-
-            $this->recordPayment($order, $session);
-
-            CapacityHold::query()->where('order_id', $order->id)->delete();
-
-            return new ConfirmationOutcome(ConfirmationOutcome::CONFIRMED_LATE);
+            return $this->markConfirmed($order, $session, ['pendiente', 'expirada'], ConfirmationOutcome::CONFIRMED_LATE);
         }
 
         $updated = Order::query()

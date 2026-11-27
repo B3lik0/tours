@@ -14,7 +14,7 @@ class StripeReconcile extends Command
 {
     protected $signature = 'stripe:reconcile';
 
-    protected $description = 'Reconcile pending orders older than 31 minutes against Stripe';
+    protected $description = 'Reconcile pending orders past their Stripe session lifetime against Stripe';
 
     public function handle(
         StripeGateway $gateway,
@@ -24,7 +24,7 @@ class StripeReconcile extends Command
         $orders = Order::query()
             ->where('estado_codigo', 'pendiente')
             ->whereNotNull('stripe_session_id')
-            ->where('created_at', '<=', now()->subMinutes(31))
+            ->where('created_at', '<=', now()->subMinutes((int) config('stripe.session_minutes') + 1))
             ->orderBy('id')
             ->get();
 
