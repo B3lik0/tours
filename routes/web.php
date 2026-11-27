@@ -6,6 +6,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\TourController;
 use App\Livewire\Checkout\Page as CheckoutPage;
+use App\Livewire\Checkout\Success as CheckoutSuccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -31,6 +32,7 @@ Route::prefix('{locale}')
 
         Route::view('cart', 'cart')->name('cart');
         Route::get('checkout', CheckoutPage::class)->name('checkout');
+        Route::get('checkout/success/{token}', CheckoutSuccess::class)->name('checkout.success');
 
         Route::get('contact', [PageController::class, 'contact'])->name('contact');
 
