@@ -16,6 +16,14 @@ final class Availability
 {
     public static function remaining(Departure $departure): int
     {
+        return max(0, $departure->capacity - self::used($departure));
+    }
+
+    /**
+     * People already committed to the departure by confirmed lines and active holds.
+     */
+    public static function used(Departure $departure): int
+    {
         $confirmedPeople = (int) OrderItemLine::query()
             ->whereHas('orderItem', function ($query) use ($departure) {
                 $query->where('departure_id', $departure->id)
@@ -29,6 +37,6 @@ final class Availability
             ->where('expires_at', '>', now())
             ->sum('people');
 
-        return max(0, $departure->capacity - $confirmedPeople - $heldPeople);
+        return $confirmedPeople + $heldPeople;
     }
 }

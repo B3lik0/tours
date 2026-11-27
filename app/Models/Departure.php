@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Services\Availability;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Validation\ValidationException;
 
 class Departure extends Model
 {
@@ -18,6 +20,23 @@ class Departure extends Model
             'starts_at' => 'datetime',
             'capacity' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::updating(function (Departure $departure): void {
+            if (! $departure->isDirty('capacity')) {
+                return;
+            }
+
+            $used = Availability::used($departure);
+
+            if ((int) $departure->capacity < $used) {
+                throw ValidationException::withMessages([
+                    'capacity' => __('admin.departures.capacity_below_booked', ['booked' => $used]),
+                ]);
+            }
+        });
     }
 
     public function tour(): BelongsTo
