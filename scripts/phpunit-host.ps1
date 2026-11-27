@@ -19,7 +19,7 @@ param(
     [int]$TimeoutSeconds = 300,
     [int]$WaitSeconds = 900,
     [switch]$All,
-    [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest
+    [Parameter(ValueFromRemainingArguments = $true)][AllowEmptyCollection()][string[]]$Rest = @()
 )
 
 $ErrorActionPreference = 'Stop'
