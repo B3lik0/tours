@@ -61,3 +61,13 @@ El secreto de firma (`whsec_...`) que imprime `stripe listen` se copia en `STRIP
 
 Las pruebas automáticas nunca llaman a la API real: en el entorno `testing` se enlaza `FakeStripeGateway` y las firmas de los webhooks se calculan localmente con un secreto de prueba.
 
+
+### Velocidad en Windows y recarga de PHP
+
+En desarrollo PHP no comprueba la fecha de los archivos en cada petición (`docker/php/dev.ini`, `opcache.validate_timestamps=0`): en Windows esa comprobación sobre el bind mount hacía que cada página tardara de 4 a 10 s. La consecuencia es que **un cambio en código PHP no se ve hasta recargar PHP-FPM**:
+
+```sh
+docker compose exec app kill -USR2 1
+```
+
+Las vistas Blade y las traducciones se recompilan solas; solo el PHP (clases, rutas, configuración) necesita la recarga.
