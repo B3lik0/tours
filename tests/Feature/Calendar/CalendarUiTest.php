@@ -6,6 +6,24 @@ use Carbon\CarbonImmutable;
 
 class CalendarUiTest extends CalendarTestCase
 {
+    public function test_warnings_live_inside_the_ticket_and_the_calendar_sits_outside_it(): void
+    {
+        $order = $this->confirmedOrder();
+
+        $html = $this->get('/es/checkout/success/'.$order->public_token)->assertOk()->getContent();
+
+        $articleEnd = strpos($html, '</article>');
+        $warnings = strpos($html, 'Advertencias del tour');
+        $calendar = strpos($html, 'Añadir al calendario');
+
+        $this->assertNotFalse($articleEnd);
+        $this->assertNotFalse($warnings, 'the warnings section is rendered');
+        $this->assertNotFalse($calendar, 'the calendar block is rendered');
+        $this->assertLessThan($articleEnd, $warnings, 'warnings are inside the ticket');
+        $this->assertGreaterThan($articleEnd, $calendar, 'the calendar is outside the ticket');
+        $this->assertSame(1, substr_count($html, 'Advertencias del tour'));
+    }
+
     public function test_the_confirmation_page_offers_google_calendar_and_the_ics_file(): void
     {
         $order = $this->confirmedOrder();

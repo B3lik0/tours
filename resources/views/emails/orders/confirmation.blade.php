@@ -15,15 +15,13 @@
 
     <p style="margin:24px 0 12px;">{{ __('mail.order_confirmation.link_hint') }}</p>
 
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
         <tr>
             <td align="center" bgcolor="#0f766e" style="background-color:#0f766e;border-radius:8px;">
                 <a href="{{ $confirmationUrl }}" style="display:inline-block;padding:14px 28px;border-radius:8px;font-family:{{ $font }};font-size:16px;font-weight:bold;line-height:1.2;color:#ffffff;text-decoration:none;">{{ __('mail.order_confirmation.view_booking') }}</a>
             </td>
         </tr>
     </table>
-
-    <p style="margin:0 0 24px;font-size:12px;line-height:1.5;color:#475569;word-break:break-all;">{{ $confirmationUrl }}</p>
 
     @if ($ticket->calendar !== null)
         @include('emails.orders.calendar', ['calendar' => $ticket->calendar])
