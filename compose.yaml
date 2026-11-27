@@ -6,6 +6,12 @@ services:
       context: .
       dockerfile: docker/php/Dockerfile
     image: tours-app:local
+    # Run as www-data (the PHP-FPM user) so docker compose exec never creates root-owned
+    # files (compiled views, logs) that PHP-FPM cannot touch later.
+    user: www-data
+    environment:
+      COMPOSER_HOME: /tmp/composer
+      XDG_CONFIG_HOME: /tmp/xdg
     volumes:
       - .:/var/www/html
       - ./docker/php/dev.ini:/usr/local/etc/php/conf.d/zz-dev.ini:ro
