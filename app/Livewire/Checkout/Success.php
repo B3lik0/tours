@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Livewire\Checkout;
+
+use App\Models\Order;
+use App\Services\Checkout\OrderConfirmation;
+use App\Services\Checkout\OrderExpiration;
+use App\Services\Stripe\StripeGateway;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Log;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+use Throwable;
+
+#[Layout('components.layouts.app')]
+class Success extends Component
+{
+    public Order $order;
+
+    public function mount(string $token): void
+    {
+        $this->order = Order::query()->where('public_token', $token)->firstOrFail();
+
+        if ($this->order->estado_codigo === 'pendiente' && $this->order->stripe_session_id !== null) {
+            $this->verifyWithStripe();
+        }
+
+        $this->order->loadMissing([
+            'items.lines',
+            'items.departure.tour.translations',
+            'payments',
+        ]);
+    }
+
+    public function render(): View
+    {
+        return view('livewire.checkout.success', [
+            'order' => $this->order,
+        ]);
+    }
+
+    /**
+     * PAY-2: the redirect alone never confirms the booking; the session is
+     * always retrieved from the API and the shared idempotent path is used.
+     */
+    private function verifyWithStripe(): void
+    {
+        try {
+            $session = app(StripeGateway::class)->retrieveSession((string) $this->order->stripe_session_id);
+
+            if ($session->isPaid()) {
+                app(OrderConfirmation::class)->handlePaidSession($this->order, $session);
+            } elseif ($session->isExpired()) {
+                app(OrderExpiration::class)->expire($this->order);
+            }
+        } catch (Throwable $exception) {
+            Log::warning('Could not verify the Stripe session from the success page', [
+                'order_id' => $this->order->id,
+                'exception' => $exception,
+            ]);
+        }
+
+        $this->order->refresh();
+    }
+}

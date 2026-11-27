@@ -118,11 +118,10 @@ class CartPageTest extends TestCase
             ->assertSee('85.00 USD');
     }
 
-    public function test_checkout_is_a_placeholder_page(): void
+    public function test_checkout_requires_a_cart_to_render(): void
     {
         $this->get('/es/checkout')
-            ->assertOk()
-            ->assertSee('El pago en línea estará disponible muy pronto.');
+            ->assertRedirect(route('cart', ['locale' => 'es']));
     }
 
     public function test_cart_page_shows_the_added_flash_message(): void
