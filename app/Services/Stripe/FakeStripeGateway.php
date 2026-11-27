@@ -31,6 +31,9 @@ final class FakeStripeGateway implements StripeGateway
 
     public bool $failRefund = false;
 
+    /** Throws this exact exception from createRefund() (e.g. a Stripe API error or a timeout). */
+    public ?\Throwable $refundException = null;
+
     /** @var array<string, array<string, mixed>> */
     private array $sessions = [];
 
@@ -91,6 +94,10 @@ final class FakeStripeGateway implements StripeGateway
 
     public function createRefund(array $payload, string $idempotencyKey): StripeRefundResult
     {
+        if ($this->refundException !== null) {
+            throw $this->refundException;
+        }
+
         if ($this->failRefund) {
             throw new RuntimeException('Fake Stripe failure: refund could not be created.');
         }
