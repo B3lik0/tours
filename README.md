@@ -41,3 +41,23 @@ Requisitos: Docker con Compose. El entorno levanta PHP 8.4 (FPM), nginx, MySQL 8
 - Para desarrollo del front, el servicio `node` también permite `docker compose run --rm node npm run dev`.
 - Detener el entorno: `docker compose down` (agregar `-v` solo si se quiere borrar la base de datos local).
 
+## Stripe local
+
+Las claves de Stripe viven solo en el `.env` local y nunca se versionan; `.env.example` las mantiene vacías. Completa:
+
+```sh
+STRIPE_SECRET=tu_clave_secreta
+STRIPE_WEBHOOK_SECRET=tu_secreto_de_firma
+STRIPE_PUBLISHABLE_KEY=tu_clave_publica
+```
+
+Para recibir webhooks en local, reenvía los eventos con la CLI de Stripe usando el puerto `WEB_PORT` de tu `.env` (en el ejemplo, 8090):
+
+```sh
+stripe listen --events checkout.session.completed,checkout.session.expired,refund.failed --forward-to http://127.0.0.1:8090/stripe/webhook
+```
+
+El secreto de firma (`whsec_...`) que imprime `stripe listen` se copia en `STRIPE_WEBHOOK_SECRET`. También se puede consultar con `stripe listen --print-secret`.
+
+Las pruebas automáticas nunca llaman a la API real: en el entorno `testing` se enlaza `FakeStripeGateway` y las firmas de los webhooks se calculan localmente con un secreto de prueba.
+
