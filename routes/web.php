@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BookingCalendarController;
 use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
@@ -33,6 +34,9 @@ Route::prefix('{locale}')
         Route::view('cart', 'cart')->name('cart');
         Route::get('checkout', CheckoutPage::class)->name('checkout');
         Route::get('checkout/success/{token}', CheckoutSuccess::class)->name('checkout.success');
+        Route::get('booking/{token}/calendar.ics', BookingCalendarController::class)
+            ->middleware('throttle:30,1')
+            ->name('booking.calendar');
 
         Route::get('contact', [PageController::class, 'contact'])->name('contact');
 

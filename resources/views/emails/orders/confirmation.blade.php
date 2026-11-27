@@ -25,6 +25,10 @@
 
     <p style="margin:0 0 24px;font-size:12px;line-height:1.5;color:#475569;word-break:break-all;">{{ $confirmationUrl }}</p>
 
+    @if ($ticket->calendar !== null)
+        @include('emails.orders.calendar', ['calendar' => $ticket->calendar])
+    @endif
+
     @foreach ($ticket->groups as $group)
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f0fdfa" style="width:100%;margin:0 0 16px;background-color:#f0fdfa;border-left:4px solid #0f766e;">
             <tr>

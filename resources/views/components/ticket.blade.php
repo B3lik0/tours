@@ -123,3 +123,7 @@
         </div>
     </div>
 </article>
+
+@if ($ticket->calendar !== null)
+    <x-calendar-actions :calendar="$ticket->calendar" />
+@endif

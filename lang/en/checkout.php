@@ -33,6 +33,20 @@ return [
         'empty' => 'There are no bookings in this ticket.',
     ],
 
+    'calendar' => [
+        'title' => 'Add to calendar',
+        'google' => 'Google Calendar',
+        'google_with_date' => 'Google Calendar · :date',
+        'google_aria' => 'Add :tour on :date to Google Calendar',
+        'ics' => 'Apple Calendar / Outlook',
+        'ics_aria' => 'Download the calendar file with your confirmed bookings',
+        'alarm' => 'Reminder: :tour starts in 24 hours',
+        'arrival' => 'Arrival instructions',
+        'cancellation' => 'Free cancellation up to :hours hours before the departure starts. After that window, no refund applies.',
+        'duration_assumed' => 'Estimated duration: 3 hours (the tour has no configured duration).',
+        'confirmation' => 'Check your booking',
+    ],
+
     'warnings_title' => 'Tour warnings',
     'warning_amount' => 'Informational amount: :amount (paid on site, not online).',
     'warning_required' => 'I accept this warning',
