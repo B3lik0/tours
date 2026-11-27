@@ -84,7 +84,7 @@ Fuentes: página de inicio de amigotours.com/es y dos capturas de la página de 
 | Disponibilidad | Salidas con cupo; generación en lote por regla recurrente |
 | Checkout | Invitado o con cuenta; datos del viajero; aceptación de términos; pago con Stripe (solo tarjeta) |
 | Autenticación | Autenticación de Laravel: formulario (correo + contraseña); Google o Facebook con Socialite; recuperación de contraseña |
-| Cuenta | Mis reservas, voucher PDF, acceso de invitado por enlace seguro |
+| Cuenta | Mis reservas, voucher PDF, acceso de invitado por enlace seguro, añadir la reserva al calendario (Google Calendar y archivo `.ics`) |
 | Cancelaciones | Autoservicio dentro de la ventana, con reembolso automático; reprogramación por empleado / admin a igual total |
 | Advertencias | Avisos configurables, visibles en todo el flujo, con aceptación registrada |
 | Administración | Tour, categorías de viajero, precios, salidas, advertencias, reservas, reembolsos, cuentas del equipo, auditoría |
@@ -104,7 +104,7 @@ Fuentes: página de inicio de amigotours.com/es y dos capturas de la página de 
 - Facturación electrónica (CFDI) integrada al sistema, con proveedor por elegir entre los candidatos FackT, Facturama y CONTPAQi (ninguno evaluado aún): reemplaza la solicitud por correo del MVP (6.13) con captura de datos fiscales en el checkout o autofactura.
 - Carga masiva de tours (CSV).
 - Blog / guías de viaje (ADM-28); correos de carrito abandonado.
-- Añadir la reserva al calendario del teléfono (archivo `.ics`) y a Apple Wallet (pase `.pkpass`, que exige una cuenta de Apple Developer, un identificador de tipo de pase y su certificado de firma). Decidido fuera del MVP el 2026-11-27.
+- Añadir la reserva a Apple Wallet (pase `.pkpass`, que exige una cuenta de Apple Developer, un identificador de tipo de pase y su certificado de firma). Decidido fuera del MVP el 2026-11-27. El calendario sí entra al MVP (CAL-1).
 - Panel de métricas para el admin; captcha en el checkout.
 
 ### Fase 3
@@ -330,6 +330,7 @@ Aproximación conocida: la parte fija de la comisión es por transacción, no po
 | EML-2 | Correos de cancelación y de reembolso | P0 |
 | EML-3 | Aviso interno por correo al equipo por cada reserva nueva | P0 |
 | EML-4 | Correo al cliente si el pago llega sin cupo (PAY-10) | P0 |
+| CAL-1 | **Añadir al calendario:** la página de confirmación, el detalle de "Mis reservas" y el correo de confirmación ofrecen "Añadir al calendario": un enlace a Google Calendar por reserva y un archivo `.ics` (Apple Calendar, Outlook y otros) con todas las reservas confirmadas de la orden. El evento lleva el nombre del tour, la fecha y hora de inicio, el punto de encuentro, el código de reserva, los participantes y las indicaciones de llegada, con un aviso 24 h antes; nunca incluye precios. Se sirve por el enlace con token de la orden (ACC-3), sin cuentas ni certificados | P0 |
 
 ### 6.12 Transversales
 
