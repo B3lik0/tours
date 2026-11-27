@@ -1,0 +1,62 @@
+<?php
+
+return [
+    'common' => [
+        'booking_code' => 'Booking code',
+        'total' => 'Total',
+        'paid_total' => 'Total paid',
+        'date_time' => ':date at :time',
+        'participants' => 'Participants',
+        'participant_line' => ':name × :quantity',
+        'unit_price' => ':amount per person',
+        'line_total' => 'Subtotal: :amount',
+        'price_note' => 'Prices are per person, in the currency shown, and include all fees and taxes.',
+    ],
+
+    'order_confirmation' => [
+        'subject' => 'Your booking is confirmed: :code',
+        'preheader' => 'Your booking :code is confirmed. Here are the details.',
+        'title' => 'Your booking is confirmed!',
+        'greeting' => 'Hi :name,',
+        'intro' => 'Thank you for booking with us. Here are the details of your booking:',
+        'details' => 'Tour details',
+        'meeting_point' => 'Meeting point',
+        'arrival' => 'Arrival instructions',
+        'cancellation' => 'Cancellation policy',
+        'cancellation_policy' => 'Free cancellation up to :hours hours before the departure starts. After that window, no refund applies.',
+        'warnings' => 'Important warnings',
+        'warning_amount' => 'Additional cost on site: :amount (paid on site, not online).',
+        'view_booking' => 'View your booking online',
+        'link_hint' => 'You can check your booking with this link:',
+        'closing' => 'If you have any questions, reply to this email and we will help you.',
+        'footer' => 'You received this email because you booked with :app.',
+    ],
+
+    'internal_new_booking' => [
+        'subject' => 'New booking: :code',
+        'preheader' => 'New paid booking :code.',
+        'title' => 'New paid booking',
+        'intro' => 'A new confirmed booking was registered.',
+        'contact' => 'Contact details',
+        'name' => 'Name',
+        'email' => 'Email',
+        'phone' => 'Phone',
+        'tours' => 'Tours and participants',
+        'admin_link' => 'Open in the admin panel',
+        'admin_note' => 'Admin link (placeholder):',
+        'footer' => 'Automatic notice from the booking system.',
+    ],
+
+    'late_payment' => [
+        'subject' => 'Notice about your payment: :code',
+        'preheader' => 'We received your payment, but capacity was no longer available.',
+        'title' => 'We received your payment, but capacity was no longer available',
+        'greeting' => 'Hi :name,',
+        'intro' => 'We received your payment for booking :code, but the departure no longer had capacity.',
+        'refund' => 'We are processing the full refund of :amount.',
+        'refund_timing' => 'You will usually see the refund on your statement in 5 to 10 business days. Some cases take longer.',
+        'contact' => 'If you have any questions, reply to this email and we will help you.',
+        'closing' => 'We are sorry for the inconvenience.',
+        'footer' => 'You received this email because you booked with :app.',
+    ],
+];

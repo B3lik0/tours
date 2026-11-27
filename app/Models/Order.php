@@ -21,6 +21,7 @@ class Order extends Model
         'estado_codigo',
         'total',
         'moneda_codigo',
+        'locale',
         'terms_accepted_at',
         'invoice_requested_at',
         'stripe_session_id',
@@ -32,6 +33,11 @@ class Order extends Model
             'total' => 'integer',
             'terms_accepted_at' => 'datetime',
             'invoice_requested_at' => 'datetime',
+            'confirmation_email_attempts' => 'integer',
+            'confirmation_email_sent_at' => 'datetime',
+            'confirmation_email_last_attempt_at' => 'datetime',
+            'internal_notice_sent_at' => 'datetime',
+            'late_payment_email_sent_at' => 'datetime',
         ];
     }
 

@@ -1,0 +1,62 @@
+<?php
+
+return [
+    'common' => [
+        'booking_code' => 'Código de reserva',
+        'total' => 'Total',
+        'paid_total' => 'Total pagado',
+        'date_time' => ':date a las :time',
+        'participants' => 'Participantes',
+        'participant_line' => ':name × :quantity',
+        'unit_price' => ':amount por persona',
+        'line_total' => 'Subtotal: :amount',
+        'price_note' => 'Los precios son por persona, en la moneda indicada, e incluyen todas las tasas e impuestos.',
+    ],
+
+    'order_confirmation' => [
+        'subject' => 'Tu reserva está confirmada: :code',
+        'preheader' => 'Tu reserva :code está confirmada. Aquí están los detalles.',
+        'title' => '¡Tu reserva está confirmada!',
+        'greeting' => 'Hola :name,',
+        'intro' => 'Gracias por reservar con nosotros. Estos son los detalles de tu reserva:',
+        'details' => 'Detalles del tour',
+        'meeting_point' => 'Punto de encuentro',
+        'arrival' => 'Indicaciones de llegada',
+        'cancellation' => 'Política de cancelación',
+        'cancellation_policy' => 'Cancelación gratuita hasta :hours horas antes del inicio de la salida. Después de ese plazo no aplica reembolso.',
+        'warnings' => 'Advertencias importantes',
+        'warning_amount' => 'Costo adicional en el sitio: :amount (se paga en el sitio, no en línea).',
+        'view_booking' => 'Ver tu reserva en línea',
+        'link_hint' => 'Puedes consultar tu reserva con este enlace:',
+        'closing' => 'Si tienes alguna pregunta, responde a este correo y te ayudamos.',
+        'footer' => 'Recibiste este correo porque hiciste una reserva en :app.',
+    ],
+
+    'internal_new_booking' => [
+        'subject' => 'Nueva reserva: :code',
+        'preheader' => 'Nueva reserva pagada :code.',
+        'title' => 'Nueva reserva pagada',
+        'intro' => 'Se registró una nueva reserva confirmada.',
+        'contact' => 'Datos de contacto',
+        'name' => 'Nombre',
+        'email' => 'Correo electrónico',
+        'phone' => 'Teléfono',
+        'tours' => 'Tours y participantes',
+        'admin_link' => 'Abrir en el panel de administración',
+        'admin_note' => 'Enlace de administración (provisional):',
+        'footer' => 'Aviso automático del sistema de reservas.',
+    ],
+
+    'late_payment' => [
+        'subject' => 'Aviso sobre tu pago: :code',
+        'preheader' => 'Recibimos tu pago, pero el cupo ya no estaba disponible.',
+        'title' => 'Recibimos tu pago, pero ya no había cupo',
+        'greeting' => 'Hola :name,',
+        'intro' => 'Recibimos tu pago de la reserva :code, pero el cupo de la salida ya no estaba disponible.',
+        'refund' => 'Estamos procesando el reembolso completo de :amount.',
+        'refund_timing' => 'Normalmente verás el reembolso en tu estado de cuenta en 5 a 10 días hábiles. Algunos casos tardan más.',
+        'contact' => 'Si tienes dudas, responde a este correo y te ayudamos.',
+        'closing' => 'Lamentamos el inconveniente.',
+        'footer' => 'Recibiste este correo porque hiciste una reserva en :app.',
+    ],
+];

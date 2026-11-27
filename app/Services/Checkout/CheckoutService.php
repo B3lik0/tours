@@ -130,6 +130,7 @@ final class CheckoutService
                 phone: $phone,
                 user: $user,
                 terms: true,
+                locale: $locale,
             );
 
             return [$order, false];
@@ -319,6 +320,7 @@ final class CheckoutService
         string $phone,
         ?User $user,
         bool $terms,
+        string $locale,
     ): Order {
         $order = Order::query()->create([
             'public_token' => Str::random(48),
@@ -330,6 +332,7 @@ final class CheckoutService
             'estado_codigo' => 'pendiente',
             'total' => $cart['total'],
             'moneda_codigo' => $cart['currency'],
+            'locale' => $locale,
             'terms_accepted_at' => $terms ? now() : null,
         ]);
 

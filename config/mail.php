@@ -115,4 +115,16 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Internal Notifications Mailbox
+    |--------------------------------------------------------------------------
+    |
+    | Team mailbox for new booking notices and the internal copy of the
+    | late-payment email. When empty, those internal emails are skipped.
+    |
+    */
+
+    'internal_to' => env('MAIL_INTERNAL_TO'),
+
 ];
