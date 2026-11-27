@@ -184,6 +184,11 @@ final class OrderConfirmation
             return new ConfirmationOutcome(ConfirmationOutcome::IGNORED);
         }
 
+        OrderItem::query()
+            ->where('order_id', $order->id)
+            ->where('estado_codigo', 'pendiente')
+            ->update(['estado_codigo' => 'cancelado']);
+
         $payment = $this->recordPayment($order, $session);
 
         $refund = Refund::query()->firstOrCreate(

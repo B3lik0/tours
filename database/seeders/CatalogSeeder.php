@@ -57,6 +57,7 @@ class CatalogSeeder extends Seeder
         ]);
 
         $this->seed(EstadoOrderItem::class, [
+            'pendiente' => 'Pendiente',
             'confirmado' => 'Confirmado',
             'cancelado' => 'Cancelado',
         ]);

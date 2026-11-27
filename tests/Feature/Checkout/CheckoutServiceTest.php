@@ -38,7 +38,7 @@ class CheckoutServiceTest extends CheckoutTestCase
         $this->assertSame(1, $order->items->count());
         $item = $order->items->first();
         $this->assertSame($departure->id, $item->departure_id);
-        $this->assertSame('cancelado', $item->estado_codigo);
+        $this->assertSame('pendiente', $item->estado_codigo);
         $this->assertSame(390000, $item->subtotal);
 
         $lines = $item->lines->keyBy('name');
@@ -187,6 +187,6 @@ class CheckoutServiceTest extends CheckoutTestCase
         $this->startCheckout();
 
         $this->assertSame(0, OrderItem::query()->where('estado_codigo', 'confirmado')->count());
-        $this->assertSame(1, OrderItem::query()->where('estado_codigo', 'cancelado')->count());
+        $this->assertSame(1, OrderItem::query()->where('estado_codigo', 'pendiente')->count());
     }
 }

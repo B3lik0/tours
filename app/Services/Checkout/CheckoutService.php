@@ -343,7 +343,7 @@ final class CheckoutService
             $item = OrderItem::query()->create([
                 'order_id' => $order->id,
                 'departure_id' => $line['departure']->id,
-                'estado_codigo' => 'cancelado',
+                'estado_codigo' => 'pendiente',
                 'subtotal' => $line['subtotal'],
             ]);
 
