@@ -104,6 +104,7 @@ Fuentes: página de inicio de amigotours.com/es y dos capturas de la página de 
 - Facturación electrónica (CFDI) integrada al sistema, con proveedor por elegir entre los candidatos FackT, Facturama y CONTPAQi (ninguno evaluado aún): reemplaza la solicitud por correo del MVP (6.13) con captura de datos fiscales en el checkout o autofactura.
 - Carga masiva de tours (CSV).
 - Blog / guías de viaje (ADM-28); correos de carrito abandonado.
+- Añadir la reserva al calendario del teléfono (archivo `.ics`) y a Apple Wallet (pase `.pkpass`, que exige una cuenta de Apple Developer, un identificador de tipo de pase y su certificado de firma). Decidido fuera del MVP el 2026-11-27.
 - Panel de métricas para el admin; captcha en el checkout.
 
 ### Fase 3
