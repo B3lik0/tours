@@ -10,7 +10,8 @@ class MySqlDatabaseTest extends TestCase
     public function test_test_database_uses_mysql_and_row_locking_runs(): void
     {
         $this->assertSame('mysql', DB::connection()->getDriverName());
-        $this->assertSame('tours_test', DB::connection()->getDatabaseName());
+        // Each working tree may use its own test database (tours_test, tours_test_<task>).
+        $this->assertStringStartsWith('tours_test', DB::connection()->getDatabaseName());
 
         DB::statement('DROP TEMPORARY TABLE IF EXISTS lock_probe');
         DB::statement('CREATE TEMPORARY TABLE lock_probe (id INT PRIMARY KEY)');

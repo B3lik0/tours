@@ -3,6 +3,7 @@
 namespace App\Livewire\Checkout;
 
 use App\Models\Order;
+use App\Services\Cart;
 use App\Services\Checkout\OrderConfirmation;
 use App\Services\Checkout\OrderExpiration;
 use App\Services\Stripe\StripeGateway;
@@ -23,6 +24,12 @@ class Success extends Component
 
         if ($this->order->estado_codigo === 'pendiente' && $this->order->stripe_session_id !== null) {
             $this->verifyWithStripe();
+        }
+
+        // The webhook runs outside the browser session, so the cart can only be
+        // emptied here, once the order is confirmed (checkout takes the whole cart).
+        if ($this->order->estado_codigo === 'confirmada') {
+            app(Cart::class)->clear();
         }
 
         $this->order->loadMissing([
