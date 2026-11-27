@@ -92,4 +92,13 @@ class Order extends Model
     {
         return $this->hasMany(Refund::class);
     }
+
+    /**
+     * Audit entries written for this order (refunds, cancellations, reschedules).
+     */
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(AuditLog::class, 'entity_id')
+            ->where('entity_type', 'order');
+    }
 }
