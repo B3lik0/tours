@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -38,6 +39,21 @@ class Tour extends Model
             'is_featured' => 'boolean',
             'featured_order' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Tour $tour): void {
+            $user = auth()->user();
+
+            if (! $user || $user->isAdmin() || ! $tour->exists) {
+                return;
+            }
+
+            if ($tour->isDirty(['estado_codigo', 'is_featured', 'featured_order'])) {
+                throw new AuthorizationException(__('admin.forbidden'));
+            }
+        });
     }
 
     public function estado(): BelongsTo

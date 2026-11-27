@@ -20,4 +20,18 @@ final class TourCatalog
             fn () => PriceResolver::fromPrice($tour, $currency)
         );
     }
+
+    public static function forgetStartingPrice(Tour $tour, string $currency): void
+    {
+        Cache::forget("site:tour:{$tour->id}:from:".strtoupper($currency));
+    }
+
+    public static function forgetAllForCurrency(string $currency): void
+    {
+        $currency = strtoupper($currency);
+
+        Tour::query()->pluck('id')->each(
+            fn (int $tourId) => Cache::forget("site:tour:{$tourId}:from:{$currency}")
+        );
+    }
 }
