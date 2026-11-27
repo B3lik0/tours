@@ -26,7 +26,7 @@ return [
         'cancellation_policy' => 'Cancelación gratuita hasta :hours horas antes del inicio de la salida. Después de ese plazo no aplica reembolso.',
         'warnings' => 'Advertencias importantes',
         'warning_amount' => 'Costo adicional en el sitio: :amount (se paga en el sitio, no en línea).',
-        'view_booking' => 'Ver tu reserva en línea',
+        'view_booking' => 'Ver el estado de tu reserva',
         'link_hint' => 'Puedes consultar tu reserva con este enlace:',
         'closing' => 'Si tienes alguna pregunta, responde a este correo y te ayudamos.',
         'footer' => 'Recibiste este correo porque hiciste una reserva en :app.',
