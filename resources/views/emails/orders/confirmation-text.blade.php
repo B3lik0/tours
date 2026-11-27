@@ -39,6 +39,14 @@
 {{ __('mail.order_confirmation.link_hint') }}
 {{ $confirmationUrl }}
 
+@if ($ticket->calendar !== null)
+{{ __('checkout.calendar.title') }}
+@foreach ($ticket->calendar['google'] as $link)
+{{ $link['label'] }}: {{ $link['url'] }}
+@endforeach
+{{ __('checkout.calendar.ics') }}: {{ $ticket->calendar['ics_url'] }}
+@endif
+
 {{ __('mail.order_confirmation.closing') }}
 
 --

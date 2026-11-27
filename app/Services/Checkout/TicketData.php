@@ -3,6 +3,8 @@
 namespace App\Services\Checkout;
 
 use App\Models\Order;
+use App\Services\Calendar\CalendarEvent;
+use App\Services\Calendar\CalendarLinks;
 use App\Services\Currency;
 use App\Services\TourContent;
 use Carbon\CarbonInterface;
@@ -29,6 +31,10 @@ final class TicketData
      *     tour_name: string,
      *     warnings: list<array{text: string, amount: int|null, currency: string|null}>
      * }>  $warningGroups
+     * @param  array{
+     *     ics_url: string,
+     *     google: list<array{url: string, label: string, aria: string}>
+     * }|null  $calendar
      */
     private function __construct(
         public readonly string $brand,
@@ -42,6 +48,7 @@ final class TicketData
         public readonly int $total,
         public readonly array $groups,
         public readonly array $warningGroups,
+        public readonly ?array $calendar,
         public readonly string $locale,
     ) {}
 
@@ -119,6 +126,7 @@ final class TicketData
             total: (int) $order->total,
             groups: $groups,
             warningGroups: $warningGroups,
+            calendar: self::calendar($order, $locale),
             locale: $locale,
         );
     }
@@ -162,8 +170,63 @@ final class TicketData
             total: (int) ($cart['total'] ?? 0),
             groups: $groups,
             warningGroups: [],
+            calendar: null,
             locale: $locale,
         );
+    }
+
+    /**
+     * The "add to calendar" block belongs to confirmed, still upcoming
+     * bookings only; the cart preview and past tours never get it.
+     *
+     * @return array{
+     *     ics_url: string,
+     *     google: list<array{url: string, label: string, aria: string}>
+     * }|null
+     */
+    private static function calendar(Order $order, string $locale): ?array
+    {
+        if ($order->estado_codigo !== 'confirmada') {
+            return null;
+        }
+
+        $links = new CalendarLinks;
+        $events = array_values(array_filter(
+            $links->events($order),
+            fn (CalendarEvent $event): bool => $event->startsAt->isFuture(),
+        ));
+
+        if ($events === []) {
+            return null;
+        }
+
+        $multiple = count($events) > 1;
+        $google = [];
+
+        foreach ($events as $event) {
+            $date = $event->startsAt->copy()->setTimezone($event->timezone)->locale($locale)->isoFormat('LL');
+
+            $google[] = [
+                'url' => $links->googleUrl($event),
+                'label' => (string) trans(
+                    $multiple ? 'checkout.calendar.google_with_date' : 'checkout.calendar.google',
+                    ['date' => $date],
+                    $locale,
+                ),
+                'aria' => (string) trans('checkout.calendar.google_aria', [
+                    'tour' => $event->title,
+                    'date' => $date,
+                ], $locale),
+            ];
+        }
+
+        return [
+            'ics_url' => route('booking.calendar', [
+                'locale' => $locale,
+                'token' => $order->public_token,
+            ]),
+            'google' => $google,
+        ];
     }
 
     /**

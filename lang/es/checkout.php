@@ -33,6 +33,20 @@ return [
         'empty' => 'No hay reservas en este boleto.',
     ],
 
+    'calendar' => [
+        'title' => 'Añadir al calendario',
+        'google' => 'Google Calendar',
+        'google_with_date' => 'Google Calendar · :date',
+        'google_aria' => 'Añadir :tour el :date a Google Calendar',
+        'ics' => 'Apple Calendar / Outlook',
+        'ics_aria' => 'Descargar el archivo de calendario con tus reservas confirmadas',
+        'alarm' => 'Recordatorio: :tour empieza en 24 horas',
+        'arrival' => 'Indicaciones de llegada',
+        'cancellation' => 'Cancelación gratuita hasta :hours horas antes del inicio de la salida. Después de ese plazo no aplica reembolso.',
+        'duration_assumed' => 'Duración estimada: 3 horas (el tour no tiene una duración configurada).',
+        'confirmation' => 'Consulta tu reserva',
+    ],
+
     'warnings_title' => 'Advertencias del tour',
     'warning_amount' => 'Monto informativo: :amount (se paga en el sitio, no en línea).',
     'warning_required' => 'Acepto esta advertencia',
