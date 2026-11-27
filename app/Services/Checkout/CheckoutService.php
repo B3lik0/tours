@@ -337,7 +337,7 @@ final class CheckoutService
             ->where('moneda_codigo', $cart['currency'])
             ->value('percentage_bp') ?? 0);
 
-        $holdMinutes = (int) config('stripe.hold_minutes', 35);
+        $holdMinutes = (int) config('stripe.hold_minutes');
 
         foreach ($cart['lines'] as $line) {
             $item = OrderItem::query()->create([
@@ -438,8 +438,8 @@ final class CheckoutService
             ]),
             'cancel_url' => route('cart', ['locale' => $locale]),
             'expires_at' => now()
-                ->addMinutes((int) config('stripe.session_minutes', 30))
-                ->addSeconds((int) config('stripe.session_margin_seconds', 30))
+                ->addMinutes((int) config('stripe.session_minutes'))
+                ->addSeconds((int) config('stripe.session_margin_seconds'))
                 ->getTimestamp(),
             'automatic_tax' => ['enabled' => false],
             'allow_promotion_codes' => false,

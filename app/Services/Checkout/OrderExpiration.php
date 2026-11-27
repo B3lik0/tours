@@ -43,11 +43,7 @@ final class OrderExpiration
                 return false;
             }
 
-            OrderItem::query()
-                ->where('order_id', $locked->id)
-                ->update(['estado_codigo' => 'cancelado']);
-
-            CapacityHold::query()->where('order_id', $locked->id)->delete();
+            $this->cancelItemsAndReleaseHolds($locked);
 
             return true;
         });
@@ -72,13 +68,18 @@ final class OrderExpiration
                     ->update(['estado_codigo' => 'expirada']);
             }
 
-            OrderItem::query()
-                ->where('order_id', $locked->id)
-                ->update(['estado_codigo' => 'cancelado']);
-
-            CapacityHold::query()->where('order_id', $locked->id)->delete();
+            $this->cancelItemsAndReleaseHolds($locked);
 
             $locked->forceFill(['stripe_session_id' => null])->save();
         });
+    }
+
+    private function cancelItemsAndReleaseHolds(Order $order): void
+    {
+        OrderItem::query()
+            ->where('order_id', $order->id)
+            ->update(['estado_codigo' => 'cancelado']);
+
+        CapacityHold::query()->where('order_id', $order->id)->delete();
     }
 }
