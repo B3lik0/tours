@@ -33,6 +33,19 @@ return [
         'no_dates' => 'No dates are available right now.',
         'increase' => 'Add one :name',
         'decrease' => 'Remove one :name',
+        'calendar' => [
+            'label' => 'Available dates calendar',
+            'previous_month' => 'Previous month',
+            'next_month' => 'Next month',
+        ],
+        'spots_left' => ':count spot left|:count spots left',
+        'sold_out' => 'Sold out',
+        'added' => [
+            'title' => 'Added to cart',
+            'intro' => 'Your reservation was added. Review the summary before continuing.',
+            'view_cart' => 'View cart',
+            'continue' => 'Keep exploring',
+        ],
         'errors' => [
             'no_participants' => 'Select at least one participant.',
             'min_people' => 'The booking must be for at least :min people.',
