@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Services\Cart;
 use App\Services\Checkout\OrderConfirmation;
 use App\Services\Checkout\OrderExpiration;
+use App\Services\Checkout\TicketData;
 use App\Services\Stripe\StripeGateway;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Log;
@@ -33,8 +34,9 @@ class Success extends Component
         }
 
         $this->order->loadMissing([
-            'items.lines',
+            'items.lines.category.translations',
             'items.departure.tour.translations',
+            'items.departure.tour.warnings.translations',
             'payments',
         ]);
     }
@@ -42,7 +44,7 @@ class Success extends Component
     public function render(): View
     {
         return view('livewire.checkout.success', [
-            'order' => $this->order,
+            'ticket' => TicketData::fromOrder($this->order, app()->getLocale()),
         ]);
     }
 

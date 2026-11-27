@@ -11,6 +11,28 @@ return [
     'date_time' => ':date at :time',
     'total' => 'Total',
     'currency_note' => 'Prices in :currency. They include all fees and taxes.',
+
+    'ticket' => [
+        'aria' => 'Booking ticket',
+        'statuses' => [
+            'pendiente' => 'Awaiting payment',
+            'confirmada' => 'Confirmed',
+            'expirada' => 'Expired',
+            'pagada_sin_cupo' => 'Paid without capacity',
+            'reembolsada' => 'Refunded',
+            'cancelada' => 'Cancelled',
+        ],
+        'date' => 'Date',
+        'start_time' => 'Start time',
+        'timezone' => 'Local time',
+        'meeting_point' => 'Meeting point',
+        'participants' => 'Participants',
+        'total' => 'Total',
+        'booking_code' => 'Booking code',
+        'contact' => 'Contact',
+        'empty' => 'There are no bookings in this ticket.',
+    ],
+
     'warnings_title' => 'Tour warnings',
     'warning_amount' => 'Informational amount: :amount (paid on site, not online).',
     'warning_required' => 'I accept this warning',

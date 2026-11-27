@@ -162,32 +162,8 @@
             </a>
         </form>
 
-        <aside class="h-fit rounded-xl border border-slate-200 bg-white p-5" aria-labelledby="checkout-summary-title">
-            <h2 id="checkout-summary-title" class="text-lg font-semibold text-slate-900">{{ __('checkout.summary_title') }}</h2>
-
-            <ul class="mt-4 space-y-4">
-                @foreach ($cart['lines'] as $line)
-                    <li class="border-b border-slate-100 pb-4 text-sm">
-                        <p class="font-semibold text-slate-900">{{ $line['tour_name'] }}</p>
-                        <p class="text-slate-600">{{ __('checkout.date_time', ['date' => $line['date'], 'time' => $line['time']]) }}</p>
-
-                        <ul class="mt-2 space-y-1">
-                            @foreach ($line['participants'] as $participant)
-                                <li class="flex items-center justify-between gap-3">
-                                    <span class="text-slate-700">{{ $participant['name'] }} × {{ $participant['quantity'] }}</span>
-                                    <span class="font-medium text-slate-900">{{ \App\Services\Currency::format($participant['subtotal'], $cart['currency']) }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </li>
-                @endforeach
-            </ul>
-
-            <div class="mt-4 flex items-center justify-between gap-3">
-                <span class="text-base font-medium text-slate-700">{{ __('checkout.total') }}</span>
-                <span class="text-xl font-semibold text-slate-900">{{ \App\Services\Currency::format($cart['total'], $cart['currency']) }}</span>
-            </div>
-            <p class="mt-1 text-xs text-slate-500">{{ __('checkout.currency_note', ['currency' => $cart['currency']]) }}</p>
+        <aside class="h-fit" aria-label="{{ __('checkout.summary_title') }}">
+            <x-ticket :ticket="$ticket" />
         </aside>
     </div>
 </div>
