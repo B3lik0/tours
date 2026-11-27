@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Order;
+use App\Services\Checkout\TicketData;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -12,6 +13,8 @@ final class OrderConfirmationMail extends Mailable
     public readonly string $subjectLine;
 
     public readonly string $confirmationUrl;
+
+    public readonly TicketData $ticket;
 
     public function __construct(public readonly Order $order)
     {
@@ -24,6 +27,8 @@ final class OrderConfirmationMail extends Mailable
             'items.departure.tour.translations',
             'items.departure.tour.warnings.translations',
         ]);
+
+        $this->ticket = TicketData::fromOrder($order);
 
         $this->subjectLine = trans('mail.order_confirmation.subject', [
             'code' => $order->booking_code,

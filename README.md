@@ -67,7 +67,7 @@ Las pruebas automáticas nunca llaman a la API real: en el entorno `testing` se 
 En desarrollo PHP no comprueba la fecha de los archivos en cada petición (`docker/php/dev.ini`, `opcache.validate_timestamps=0`): en Windows esa comprobación sobre el bind mount hacía que cada página tardara de 4 a 10 s. La consecuencia es que **un cambio en código PHP no se ve hasta recargar PHP-FPM**:
 
 ```sh
-docker compose exec app kill -USR2 1
+docker compose exec app sh -c "kill -USR2 1"
 ```
 
 Las vistas Blade y las traducciones se recompilan solas; solo el PHP (clases, rutas, configuración) necesita la recarga.

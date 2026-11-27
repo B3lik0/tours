@@ -7,3 +7,24 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* The layout is shared with other pages, so print-only chrome changes live here. */
+@media print {
+    body > header,
+    body > footer {
+        display: none !important;
+    }
+
+    body {
+        background-color: #ffffff !important;
+    }
+
+    .ticket {
+        break-inside: avoid;
+        box-shadow: none !important;
+    }
+
+    .ticket-notch {
+        background-color: #ffffff !important;
+    }
+}

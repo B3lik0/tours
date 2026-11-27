@@ -11,6 +11,28 @@ return [
     'date_time' => ':date a las :time',
     'total' => 'Total',
     'currency_note' => 'Precios en :currency. Incluyen todas las tasas e impuestos.',
+
+    'ticket' => [
+        'aria' => 'Boleto de reserva',
+        'statuses' => [
+            'pendiente' => 'Pendiente de pago',
+            'confirmada' => 'Confirmada',
+            'expirada' => 'Expirada',
+            'pagada_sin_cupo' => 'Pagada sin cupo',
+            'reembolsada' => 'Reembolsada',
+            'cancelada' => 'Cancelada',
+        ],
+        'date' => 'Fecha',
+        'start_time' => 'Hora de inicio',
+        'timezone' => 'Hora local',
+        'meeting_point' => 'Punto de encuentro',
+        'participants' => 'Participantes',
+        'total' => 'Total',
+        'booking_code' => 'Código de reserva',
+        'contact' => 'Contacto',
+        'empty' => 'No hay reservas en este boleto.',
+    ],
+
     'warnings_title' => 'Advertencias del tour',
     'warning_amount' => 'Monto informativo: :amount (se paga en el sitio, no en línea).',
     'warning_required' => 'Acepto esta advertencia',

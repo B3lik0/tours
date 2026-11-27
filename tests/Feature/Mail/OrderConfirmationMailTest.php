@@ -41,6 +41,10 @@ class OrderConfirmationMailTest extends MailTestCase
         $this->assertStringContainsString($this->expectedDate($order, 'es'), $html);
         $this->assertStringContainsString($this->expectedTime($order), $html);
         $this->assertStringContainsString($this->expectedConfirmationUrl($order, 'es'), $html);
+        $this->assertStringContainsString('Confirmada', $html);
+        $this->assertStringContainsString('America/Cancun', $html);
+        $this->assertStringContainsString('Punto de encuentro', $html);
+        $this->assertStringContainsString('Total', $html);
 
         $this->assertStringNotContainsString('1,500.00', $html);
         $this->assertStringNotContainsString('base_price', $html);
@@ -69,7 +73,8 @@ class OrderConfirmationMailTest extends MailTestCase
         $this->assertStringContainsString('Free cancellation up to 24 hours before', $html);
         $this->assertStringContainsString('National rates require presenting official photo ID', $html);
         $this->assertStringContainsString($this->expectedDate($order, 'en'), $html);
-        $this->assertStringContainsString('View your booking online', $html);
+        $this->assertStringContainsString('View your booking', $html);
+        $this->assertStringContainsString('Confirmed', $html);
 
         $this->assertStringNotContainsString('Código de reserva', $html);
         $this->assertStringNotContainsString('Cancelación gratuita', $html);
@@ -155,6 +160,44 @@ class OrderConfirmationMailTest extends MailTestCase
         }
     }
 
+    public function test_the_plain_text_alternative_contains_the_same_booking_facts(): void
+    {
+        $order = $this->confirmedOrder('en');
+        $text = $this->renderText($order);
+
+        $this->assertStringContainsString('Your booking is confirmed', $text);
+        $this->assertStringContainsString('Booking code: '.$order->booking_code, $text);
+        $this->assertStringContainsString('Isla Mujeres Catamaran', $text);
+        $this->assertStringContainsString($this->expectedDate($order, 'en'), $text);
+        $this->assertStringContainsString($this->expectedTime($order), $text);
+        $this->assertStringContainsString('Adult (12+) × 1', $text);
+        $this->assertStringContainsString('1,500.00 MXN', $text);
+        $this->assertStringContainsString('Marina V Marina', $text);
+        $this->assertStringContainsString($this->expectedConfirmationUrl($order, 'en'), $text);
+    }
+
+    public function test_the_confirmation_email_uses_only_inline_email_safe_markup(): void
+    {
+        $order = $this->confirmedOrder('es');
+        $html = (new OrderConfirmationMail($order))->render();
+
+        $this->assertStringContainsString('<table', $html);
+        $this->assertStringNotContainsString('<style', $html);
+        $this->assertStringNotContainsString('<link', $html);
+        $this->assertStringNotContainsString('<script', $html);
+        $this->assertStringNotContainsString('<img', $html);
+        $this->assertStringNotContainsString('@import', $html);
+
+        preg_match_all('/(?:href|src)="(https?:\/\/[^"]+)"/i', $html, $matches);
+
+        $this->assertNotEmpty($matches[1]);
+        $appUrl = rtrim(url('/'), '/');
+
+        foreach (array_unique($matches[1]) as $url) {
+            $this->assertStringStartsWith($appUrl, $url);
+        }
+    }
+
     private function expectedConfirmationUrl(Order $order, string $locale): string
     {
         return route('checkout.success', [
@@ -165,17 +208,13 @@ class OrderConfirmationMailTest extends MailTestCase
 
     private function expectedDate(Order $order, string $locale): string
     {
-        $current = app()->getLocale();
-        app()->setLocale($locale);
+        $departure = $order->items->first()->departure;
+        $tour = $departure->tour;
 
-        try {
-            $departure = $order->items->first()->departure;
-            $tour = $departure->tour;
-
-            return Format::date($departure->starts_at, $tour->timezone);
-        } finally {
-            app()->setLocale($current);
-        }
+        return $departure->starts_at->copy()
+            ->setTimezone($tour->timezone)
+            ->locale($locale)
+            ->isoFormat('LL');
     }
 
     private function expectedTime(Order $order): string

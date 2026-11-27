@@ -6,6 +6,7 @@ use App\Services\Cart;
 use App\Services\Checkout\CheckoutException;
 use App\Services\Checkout\CheckoutService;
 use App\Services\Checkout\CheckoutWarnings;
+use App\Services\Checkout\TicketData;
 use App\Services\Currency;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
@@ -85,6 +86,7 @@ class Page extends Component
         return view('livewire.checkout.page', [
             'cart' => $cart,
             'warnings' => CheckoutWarnings::forLines($cart['lines']),
+            'ticket' => TicketData::fromCart($cart, $this->name, $this->email),
         ]);
     }
 }
