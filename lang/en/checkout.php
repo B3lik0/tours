@@ -7,6 +7,8 @@ return [
     'name' => 'Full name',
     'email' => 'Email address',
     'phone' => 'Phone',
+    'phone_change' => 'Change',
+    'phone_save_account' => 'Save to my account',
     'summary_title' => 'Your booking summary',
     'date_time' => ':date at :time',
     'total' => 'Total',
@@ -61,6 +63,8 @@ return [
 
     'errors' => [
         'contact' => 'Enter a valid name and email address.',
+        'phone' => 'Enter a valid phone number of 7 to 20 digits; you can use +, spaces, hyphens and parentheses.',
+        'phone' => 'Enter a valid phone number of 7 to 20 digits (you can use +, spaces, hyphens and parentheses).',
         'terms' => 'You must accept the terms and conditions to continue.',
         'empty_cart' => 'Your cart is empty.',
         'price_changed' => 'Prices changed. Go back to the cart to review them before paying.',

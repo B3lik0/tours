@@ -33,9 +33,29 @@ class LoginTest extends TestCase
             ->set('password', 'correct-horse-battery')
             ->call('login')
             ->assertHasNoErrors()
-            ->assertRedirect(route('account', ['locale' => 'es']));
+            ->assertRedirect(route('home', ['locale' => 'es']));
 
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_login_still_honors_a_stored_intended_url(): void
+    {
+        User::factory()->create([
+            'email' => 'ana@example.com',
+            'password' => 'correct-horse-battery',
+        ]);
+
+        $intended = route('cart', ['locale' => 'es']);
+        session(['url.intended' => $intended]);
+
+        Livewire::test(Login::class, ['locale' => 'es'])
+            ->set('email', 'ana@example.com')
+            ->set('password', 'correct-horse-battery')
+            ->call('login')
+            ->assertHasNoErrors()
+            ->assertRedirect($intended);
+
+        $this->assertAuthenticated();
     }
 
     public function test_login_regenerates_the_session(): void

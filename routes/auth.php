@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\SetAuthLocale;
+use App\Livewire\Account\Booking as AccountBooking;
 use App\Livewire\Account\Index as AccountIndex;
 use App\Livewire\Auth\ForgotPassword;
 use App\Livewire\Auth\Login;
@@ -85,7 +86,7 @@ Route::prefix('{locale}')
         Route::get('email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
             $request->fulfill();
 
-            return redirect()->route('account', ['locale' => app()->getLocale()]);
+            return redirect()->route('home', ['locale' => app()->getLocale()]);
         })->middleware(['auth', 'signed', 'throttle:6,1'])->name('verification.verify');
 
         Route::post('email/verification-notification', function (Request $request) {
@@ -100,7 +101,7 @@ Route::prefix('{locale}')
             RateLimiter::hit($throttleKey, 60);
 
             if ($request->user()->hasVerifiedEmail()) {
-                return redirect()->route('account', ['locale' => app()->getLocale()]);
+                return redirect()->route('home', ['locale' => app()->getLocale()]);
             }
 
             $request->user()->sendEmailVerificationNotification();
@@ -111,6 +112,10 @@ Route::prefix('{locale}')
         Route::get('account', AccountIndex::class)
             ->middleware(['auth', 'verified'])
             ->name('account');
+
+        Route::get('account/bookings/{bookingCode}', AccountBooking::class)
+            ->middleware(['auth', 'verified'])
+            ->name('account.booking');
 
         Route::post('logout', function (Request $request) {
             Auth::guard('web')->logout();

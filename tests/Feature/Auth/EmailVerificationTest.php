@@ -53,10 +53,28 @@ class EmailVerificationTest extends TestCase
 
         $this->actingAs($user)
             ->get($url)
-            ->assertRedirect(route('account', ['locale' => 'es']));
+            ->assertRedirect(route('home', ['locale' => 'es']));
 
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
         $this->assertNotNull($user->fresh()->email_verified_at);
+    }
+
+    public function test_a_verified_user_is_sent_home_from_the_verification_notice(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('verification.notice', ['locale' => 'en']))
+            ->assertRedirect(route('home', ['locale' => 'en']));
+    }
+
+    public function test_resending_the_mail_for_a_verified_user_redirects_home(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('verification.send', ['locale' => 'es']))
+            ->assertRedirect(route('home', ['locale' => 'es']));
     }
 
     public function test_a_tampered_link_is_rejected(): void

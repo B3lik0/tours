@@ -15,6 +15,12 @@ class VerifyEmail extends Component
     {
         $this->locale = $locale;
         $this->applyLocale();
+
+        if (auth()->user()?->hasVerifiedEmail()) {
+            $this->redirectRoute('home', ['locale' => $locale]);
+
+            return;
+        }
     }
 
     public function render()

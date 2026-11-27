@@ -102,6 +102,30 @@
         <p class="mt-2 text-xs text-slate-500">{{ __('checkout.currency_note', ['currency' => $ticket->currency]) }}</p>
     </div>
 
+    @if ($ticket->warningGroups !== [])
+        <div class="border-t border-amber-200 bg-amber-50 px-5 py-4 sm:px-6">
+            <h3 class="text-xs font-semibold uppercase tracking-[0.16em] text-amber-900">{{ __('checkout.warnings_title') }}</h3>
+
+            <ul class="mt-2 space-y-2 text-xs leading-relaxed text-amber-950">
+                @foreach ($ticket->warningGroups as $group)
+                    @foreach ($group['warnings'] as $warning)
+                        <li>
+                            @if ($multipleGroups)
+                                <span class="font-semibold">{{ $group['tour_name'] }}:</span>
+                            @endif
+                            {{ $warning['text'] }}
+                            @if ($warning['amount'] !== null)
+                                <span class="block font-medium">
+                                    {{ __('checkout.warning_amount', ['amount' => AppServicesCurrency::format($warning['amount'], (string) ($warning['currency'] ?? $ticket->currency))]) }}
+                                </span>
+                            @endif
+                        </li>
+                    @endforeach
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     <div class="border-t border-slate-200 bg-slate-50 px-5 py-6 sm:px-6">
         <div class="flex flex-wrap items-end justify-between gap-4">
             <div class="min-w-0">
@@ -124,6 +148,3 @@
     </div>
 </article>
 
-@if ($ticket->calendar !== null)
-    <x-calendar-actions :calendar="$ticket->calendar" />
-@endif

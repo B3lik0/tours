@@ -64,19 +64,48 @@
                     </div>
 
                     <div>
-                        <label for="checkout-phone" class="block text-sm font-medium text-slate-700">{{ __('checkout.phone') }}</label>
-                        <input
-                            id="checkout-phone"
-                            type="tel"
-                            wire:model="phone"
-                            autocomplete="tel"
-                            required
-                            @error('phone') aria-invalid="true" aria-describedby="checkout-phone-error" @enderror
-                            class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 shadow-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600"
-                        >
-                        @error('phone')
-                            <p id="checkout-phone-error" class="mt-1 text-sm text-red-600" role="alert">{{ $message }}</p>
-                        @enderror
+                        @if ($accountHasPhone && ! $editingPhone)
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700">
+                                <span>
+                                    {{ __('checkout.phone') }}:
+                                    <span class="font-medium tabular-nums text-slate-900">{{ $phone }}</span>
+                                </span>
+                                <button
+                                    type="button"
+                                    wire:click="editPhone"
+                                    class="rounded font-semibold text-teal-800 underline hover:text-teal-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                                >
+                                    ({{ __('checkout.phone_change') }})
+                                </button>
+                            </div>
+                        @else
+                            <label for="checkout-phone" class="block text-sm font-medium text-slate-700">{{ __('checkout.phone') }}</label>
+                            <input
+                                id="checkout-phone"
+                                type="tel"
+                                wire:model="phone"
+                                autocomplete="tel"
+                                required
+                                @error('phone') aria-invalid="true" aria-describedby="checkout-phone-error" @enderror
+                                class="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 shadow-sm focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600"
+                            >
+                            @if ($accountHasPhone)
+                                <div class="mt-2 flex items-start gap-2">
+                                    <input
+                                        id="checkout-save-phone"
+                                        type="checkbox"
+                                        wire:model="savePhoneToAccount"
+                                        class="mt-0.5 size-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+                                    >
+                                    <label for="checkout-save-phone" class="text-sm text-slate-700">
+                                        {{ __('checkout.phone_save_account') }}
+                                    </label>
+                                </div>
+                            @endif
+                            @error('phone')
+                                <p id="checkout-phone-error" class="mt-1 text-sm text-red-600" role="alert">{{ $message }}</p>
+                            @enderror
+                        @endif
                     </div>
                 </div>
             </section>
