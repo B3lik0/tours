@@ -14,7 +14,13 @@ class OrderItem extends Model
 
     protected function casts(): array
     {
-        return ['subtotal' => 'integer'];
+        return [
+            'subtotal' => 'integer',
+            'cancellation_email_attempts' => 'integer',
+            'cancellation_email_sent_at' => 'datetime',
+            'cancellation_email_last_attempt_at' => 'datetime',
+            'cancellation_internal_notice_sent_at' => 'datetime',
+        ];
     }
 
     public function order(): BelongsTo

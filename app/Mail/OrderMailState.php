@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\Order;
+use App\Models\OrderItem;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -70,5 +71,47 @@ final class OrderMailState
         DB::table('order')
             ->where('id', $order->id)
             ->update(['late_payment_email_sent_at' => null, 'updated_at' => now()]);
+    }
+
+    /**
+     * Cancellation emails use their own per-item claim. The attempts counter
+     * and backoff make the scheduler retry without duplicating a send.
+     */
+    public static function claimItemCancellation(OrderItem $item): bool
+    {
+        return DB::table('order_item')
+            ->where('id', $item->id)
+            ->whereNull('cancellation_email_sent_at')
+            ->where('cancellation_email_attempts', '<', self::MAX_ATTEMPTS)
+            ->where(function ($query) {
+                $query->whereNull('cancellation_email_last_attempt_at')
+                    ->orWhere('cancellation_email_last_attempt_at', '<=', now()->subSeconds(self::RETRY_BACKOFF_SECONDS));
+            })
+            ->update([
+                'cancellation_email_attempts' => DB::raw('cancellation_email_attempts + 1'),
+                'cancellation_email_last_attempt_at' => now(),
+            ]) === 1;
+    }
+
+    public static function markItemCancellationSent(OrderItem $item): void
+    {
+        DB::table('order_item')
+            ->where('id', $item->id)
+            ->update(['cancellation_email_sent_at' => now()]);
+    }
+
+    public static function claimInternalItemCancellation(OrderItem $item): bool
+    {
+        return DB::table('order_item')
+            ->where('id', $item->id)
+            ->whereNull('cancellation_internal_notice_sent_at')
+            ->update(['cancellation_internal_notice_sent_at' => now()]) === 1;
+    }
+
+    public static function releaseInternalItemCancellation(OrderItem $item): void
+    {
+        DB::table('order_item')
+            ->where('id', $item->id)
+            ->update(['cancellation_internal_notice_sent_at' => null]);
     }
 }
