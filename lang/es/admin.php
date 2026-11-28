@@ -374,6 +374,7 @@ return [
             'outcome_unknown' => 'No se pudo confirmar el resultado del reembolso con Stripe (¿tiempo de espera o error del servidor?). El reembolso quedó pendiente: reintenta con el mismo formulario y no se duplicará.',
             'order_not_cancellable' => 'Solo se pueden cancelar salidas de reservas confirmadas.',
             'item_not_cancellable' => 'La salida ya no está confirmada o fue cancelada.',
+            'within_window' => 'La reserva está dentro de la ventana de cancelación; el cliente debe contactar al equipo.',
             'amount_range' => 'El monto debe estar entre 0 y :max.',
             'order_not_reschedulable' => 'Solo se pueden reprogramar reservas confirmadas.',
             'item_not_reschedulable' => 'Solo se pueden reprogramar salidas confirmadas.',
