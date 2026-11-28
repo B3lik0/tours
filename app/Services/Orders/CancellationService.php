@@ -2,6 +2,7 @@
 
 namespace App\Services\Orders;
 
+use App\Events\OrderItemCancelled;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Refund;
@@ -33,9 +34,10 @@ final class CancellationService
     }
 
     /**
-     * Same cancellation without the admin gate. A future customer
-     * self-service entry point authorizes the customer and calls this with a
-     * null amount, so the cancellation window decides the refund.
+     * Same cancellation without the admin gate. The customer self-service
+     * path calls this with a null amount and the self-service flag, so the
+     * cancellation window is re-checked on the locked row and decides the
+     * refund.
      */
     public function cancelWithPolicy(
         OrderItem $item,
@@ -43,6 +45,7 @@ final class CancellationService
         ?int $amount,
         string $reason,
         string $requestToken,
+        bool $customerSelfService = false,
     ): CancellationResult {
         $reason = trim($reason);
         $requestToken = trim($requestToken);
@@ -56,8 +59,10 @@ final class CancellationService
         }
 
         $refund = null;
+        $order = null;
+        $lockedItem = null;
 
-        DB::transaction(function () use ($item, $operatorInitiated, $amount, $reason, $requestToken, &$refund): void {
+        DB::transaction(function () use ($item, $operatorInitiated, $amount, $reason, $requestToken, $customerSelfService, &$refund, &$order, &$lockedItem): void {
             $order = Order::query()->lockForUpdate()->findOrFail($item->order_id);
 
             if ($order->estado_codigo !== 'confirmada') {
@@ -74,6 +79,12 @@ final class CancellationService
 
             if ($departure === null) {
                 throw new CancellationException(__('admin.bookings.errors.item_not_cancellable'));
+            }
+
+            // The page may be stale: re-check the policy on the locked row so a
+            // customer can never cancel inside the window, even by racing it.
+            if ($customerSelfService && ! $this->fullRefundDue($lockedItem)) {
+                throw new CancellationException(__('admin.bookings.errors.within_window'));
             }
 
             $subtotal = (int) $lockedItem->subtotal;
@@ -129,7 +140,17 @@ final class CancellationService
             }
         }
 
-        return new CancellationResult($refund?->refresh(), $refundError);
+        // The transaction is committed at this point (and the refund attempt has
+        // a final state), so listeners can safely read the money rows. Both the
+        // customer and the admin paths notify the traveler.
+        $refund = $refund?->refresh();
+        $lockedItem = $lockedItem?->refresh();
+
+        if ($order !== null && $lockedItem !== null) {
+            event(new OrderItemCancelled($order, $lockedItem, $refund, $customerSelfService));
+        }
+
+        return new CancellationResult($refund, $refundError);
     }
 
     /**

@@ -374,6 +374,7 @@ return [
             'outcome_unknown' => 'The refund result could not be confirmed with Stripe (timeout or server error?). The refund was left pending: retry from the same form and it will not be duplicated.',
             'order_not_cancellable' => 'Only departures of confirmed bookings can be cancelled.',
             'item_not_cancellable' => 'The departure is no longer confirmed or was already cancelled.',
+            'within_window' => 'The booking is inside the cancellation window; the customer must contact the team.',
             'amount_range' => 'The amount must be between 0 and :max.',
             'order_not_reschedulable' => 'Only confirmed bookings can be rescheduled.',
             'item_not_reschedulable' => 'Only confirmed departures can be rescheduled.',
