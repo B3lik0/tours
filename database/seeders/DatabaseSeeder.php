@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         if (app()->environment('local')) {
-            User::firstOrCreate(
+            $admin = User::firstOrCreate(
                 ['email' => 'admin@tours.test'],
                 [
                     'name' => 'Admin Tours',
@@ -28,6 +28,12 @@ class DatabaseSeeder extends Seeder
                     'activo' => true,
                 ]
             );
+
+            // The site's account area requires a verified email; a dev admin
+            // must be able to sign in without going through the mail flow.
+            if ($admin->email_verified_at === null) {
+                $admin->forceFill(['email_verified_at' => now()])->save();
+            }
 
             $this->call(DevStaffSeeder::class);
         }

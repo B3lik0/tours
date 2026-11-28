@@ -13,7 +13,7 @@ class DevStaffSeeder extends Seeder
             return;
         }
 
-        User::firstOrCreate(
+        $staff = User::firstOrCreate(
             ['email' => 'staff@tours.test'],
             [
                 'name' => 'Staff Tours',
@@ -23,5 +23,9 @@ class DevStaffSeeder extends Seeder
                 'activo' => true,
             ]
         );
+
+        if ($staff->email_verified_at === null) {
+            $staff->forceFill(['email_verified_at' => now()])->save();
+        }
     }
 }
