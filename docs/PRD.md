@@ -83,7 +83,7 @@ Fuentes: página de inicio de amigotours.com/es y dos capturas de la página de 
 | Precios | Precio por categoría de viajero y por moneda (MXN y USD); precios configurables por fecha; comisión de Stripe absorbida en el precio público |
 | Disponibilidad | Salidas con cupo; generación en lote por regla recurrente |
 | Checkout | Invitado o con cuenta; datos del viajero; aceptación de términos; pago con Stripe (solo tarjeta) |
-| Autenticación | Autenticación de Laravel: formulario (correo + contraseña); Google o Facebook con Socialite; recuperación de contraseña |
+| Autenticación | Autenticación de Laravel: formulario (correo + contraseña) con verificación de correo; recuperación de contraseña. Google y Facebook quedan en la Fase 2 |
 | Cuenta | Mis reservas, voucher PDF, acceso de invitado por enlace seguro, añadir la reserva al calendario (Google Calendar y archivo `.ics`) |
 | Cancelaciones | Autoservicio dentro de la ventana, con reembolso automático; reprogramación por empleado / admin a igual total |
 | Advertencias | Avisos configurables, visibles en todo el flujo, con aceptación registrada |
@@ -104,6 +104,7 @@ Fuentes: página de inicio de amigotours.com/es y dos capturas de la página de 
 - Facturación electrónica (CFDI) integrada al sistema, con proveedor por elegir entre los candidatos FackT, Facturama y CONTPAQi (ninguno evaluado aún): reemplaza la solicitud por correo del MVP (6.13) con captura de datos fiscales en el checkout o autofactura.
 - Carga masiva de tours (CSV).
 - Blog / guías de viaje (ADM-28); correos de carrito abandonado.
+- Registro e inicio de sesión con Google y Facebook (Socialite): AUTH-6, AUTH-7 y AUTH-8, incluida la app de Meta con su política de privacidad y el mecanismo de eliminación de datos. Decidido fuera del MVP el 2026-11-28.
 - Añadir la reserva a Apple Wallet (pase `.pkpass`, que exige una cuenta de Apple Developer, un identificador de tipo de pase y su certificado de firma). Decidido fuera del MVP el 2026-11-27. El calendario sí entra al MVP (CAL-1).
 - Panel de métricas para el admin; captcha en el checkout.
 
@@ -204,14 +205,14 @@ En el MVP el carrito es simple y vive en el navegador. Puede tener varias reserv
 
 | ID | Requisito | Prioridad |
 |----|-----------|-----------|
-| AUTH-1 | Laravel gestiona el registro con **formulario** (correo + contraseña, con verificación de correo), el inicio de sesión y la recuperación de contraseña; **Google** y **Facebook** con Socialite | P0 |
+| AUTH-1 | Laravel gestiona el registro con **formulario** (correo + contraseña, con verificación de correo), el inicio de sesión y la recuperación de contraseña. **Google** y **Facebook** con Socialite pasan a la Fase 2 | P0 |
 | AUTH-2 | Las rutas protegidas usan la sesión de Laravel (cookies seguras y protección CSRF); las rutas de administración comprueban el rol en el servidor con políticas o middleware | P0 |
 | AUTH-3 | Roles: `customer` (por defecto), `staff` (3 personas) y `admin` (1 persona). Se guardan en la tabla de usuarios (`rol_id`), en el servidor; el usuario no puede editarlos | P0 |
 | AUTH-4 | Las reservas de invitado se vinculan a una cuenta por coincidencia de correo **verificado** | P1 |
 | AUTH-5 | Permisos de `staff` (supuesto, ver Q14): edita el tour en borrador, el contenido, las salidas y las advertencias, reprograma (REF-8) y ve reservas. Publicar, precios, reembolsos, cancelaciones y usuarios son solo de `admin` | P0 |
-| AUTH-6 | Si Facebook no entrega correo, se pide antes de completar el registro | P0 |
-| AUTH-7 | El mismo correo por métodos distintos resuelve a una sola cuenta; el correo escrito a mano tras Facebook se verifica antes de vincularlo. Con Socialite, vincular por correo verificado y no crear cuentas duplicadas | P0 |
-| AUTH-8 | Facebook requiere una app en Meta con política de privacidad pública y un mecanismo de eliminación de datos; es parte del checklist de lanzamiento | P0 |
+| AUTH-6 | Si Facebook no entrega correo, se pide antes de completar el registro | Fase 2 |
+| AUTH-7 | El mismo correo por métodos distintos resuelve a una sola cuenta; el correo escrito a mano tras Facebook se verifica antes de vincularlo. Con Socialite, vincular por correo verificado y no crear cuentas duplicadas | Fase 2 |
+| AUTH-8 | Facebook requiere una app en Meta con política de privacidad pública y un mecanismo de eliminación de datos; es parte del checklist de lanzamiento | Fase 2 |
 | AUTH-9 | Todo usuario nuevo recibe el rol `customer` al registrarse; el primer admin se crea con un seeder o un comando de Artisan, no desde el sitio | P0 |
 
 ### 6.7 Administración
@@ -453,7 +454,7 @@ Fase 2: `destination`, `category`, `tour_level` (con migración que crea un nive
 | Privacidad | Consentimiento de cookies; exportación y borrado de datos bajo solicitud; retención mínima de datos personales (plazos por definir con asesoría legal) |
 | Accesibilidad | WCAG 2.1 AA en el flujo de reserva |
 | Concurrencia | Cambios de capacidad en transacción con bloqueo de fila sobre la salida; transiciones de estado condicionales; reembolsos con clave de idempotencia |
-| Pruebas | Unitarias en precios, amortización y capacidad; e2e del flujo completo con Stripe en modo de prueba; prueba de concurrencia en el límite de cupo; prueba de carga de la página del tour con objetivo de 50 usuarios simultáneos |
+| Pruebas | Unitarias en precios, amortización y capacidad; e2e del flujo completo con Stripe en modo de prueba (la prueba de carga y de concurrencia real queda descartada el 2026-11-28) |
 
 ## 11. Métricas de éxito
 
@@ -475,7 +476,7 @@ Las métricas se miden con ANA-1. Los objetivos son provisionales hasta tener tr
 | M0 | Repositorio, proyecto Laravel base, entorno local con Docker, comprobación de límites del cPanel, cuenta de Stripe en modo de prueba, trámite de la app de Meta, base del sistema de diseño | 1 semana |
 | M1 | Página del tour, admin del tour / categorías / medios, campos ES/EN | 2–3 semanas |
 | M2 | Salidas (con lote), precios por categoría y por salida, dos monedas, amortización, advertencias, auditoría | 3 semanas |
-| M3 | Carrito simple, bloqueos, auth (formulario, Google, Facebook), checkout, webhooks, órdenes, correos | 3–4 semanas |
+| M3 | Carrito simple, bloqueos, auth (formulario), checkout, webhooks, órdenes, correos | 3–4 semanas |
 | M4 | Cuenta y voucher, cancelaciones y reembolsos, reprogramación, admin de reservas y equipo, SEO, páginas legales, contacto, analítica | 3 semanas |
 | M5 | Endurecimiento, conciliación, pruebas e2e y de carga, UAT, lanzamiento | 2 semanas |
 
@@ -522,6 +523,8 @@ Total estimado: **14 a 16 semanas**.
 | Ventana de cancelación | 24 h por defecto, como en la referencia |
 | Tecnología | **Laravel en el VPS con cPanel** (decidido el 2026-11-26: sin acceso root, MySQL y PHP 8.4 disponibles). El prototipo en Node queda como referencia |
 | ORM | Eloquent y migraciones de Laravel |
+| Registro social | Google y Facebook quedan fuera del MVP (decidido el 2026-11-28); el MVP usa correo y contraseña |
+| Pruebas de concurrencia | La prueba de carga y concurrencia real en el límite de cupo queda descartada (decidido el 2026-11-28); el bloqueo de filas se cubre con pruebas automáticas |
 | Facturación | MVP: el viajero solicita factura por formulario y los datos llegan por correo al equipo (emisión manual). Fase 2: sistema integrado; candidatos FackT, Facturama y CONTPAQi (sin cuenta con ninguno todavía) |
 
 ### Preguntas abiertas
@@ -560,12 +563,11 @@ Total estimado: **14 a 16 semanas**.
 - [ ] Porcentajes de amortización reales definidos y probados en ambas monedas
 - [ ] Páginas legales publicadas; consentimiento de cookies funcionando
 - [ ] El flujo de reserva pasa e2e en modo de prueba de Stripe, incluyendo expiración, pago tardío sin cupo, reembolso total, parcial y fallido (`refund.failed`)
-- [ ] La prueba de concurrencia no muestra sobreventa en el límite de cupo
 - [ ] Un administrador configura el tour con categorías y precios por fecha, y lo publica sin ayuda de desarrollo
 - [ ] Un empleado edita el tour en borrador y reprograma una reserva, pero no puede publicar, cambiar precios ni reembolsar
 - [ ] El historial de precios registra el cambio y las reservas previas conservan su precio
 - [ ] El precio público se calcula bien en MXN y USD y el cliente solo ve ese precio
-- [ ] Registro con formulario, Google y Facebook funcionando en producción (app de Meta aprobada)
+- [ ] Registro con formulario funcionando en producción (Google y Facebook: Fase 2)
 - [ ] Una advertencia de costo en el sitio y la advertencia de tarifa nacional se muestran en la página, checkout y voucher, y exigen aceptación
 - [ ] La conciliación con Stripe corre y corrige una orden pendiente de prueba
 - [ ] El formulario "Solicitar factura" envía los datos al buzón interno, sin guardarlos en la base de datos, y no permite duplicados por reserva
