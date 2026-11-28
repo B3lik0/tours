@@ -34,6 +34,9 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->brandName('Tours')
             ->authGuard('web')
+            // The team signs in at /admin/login, separate from the customers' login.
+            // Same users table and session guard; canAccessPanel() still decides who may enter.
+            ->login()
             ->colors([
                 'primary' => Color::Teal,
             ])

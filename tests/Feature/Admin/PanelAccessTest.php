@@ -19,9 +19,9 @@ class PanelAccessTest extends TestCase
         $this->withoutVite();
     }
 
-    public function test_guests_are_redirected_to_the_site_login(): void
+    public function test_guests_are_redirected_to_the_admin_login(): void
     {
-        $this->get('/admin')->assertRedirect('/es/login');
+        $this->get('/admin')->assertRedirect('/admin/login');
     }
 
     public function test_customers_cannot_access_the_panel(): void
