@@ -61,6 +61,19 @@ El secreto de firma (`whsec_...`) que imprime `stripe listen` se copia en `STRIP
 
 Las pruebas automáticas nunca llaman a la API real: en el entorno `testing` se enlaza `FakeStripeGateway` y las firmas de los webhooks se calculan localmente con un secreto de prueba.
 
+### Stripe en el VPS (producción)
+
+En el servidor **no se usa `stripe listen`**: esa CLI solo reenvía eventos a una máquina local. En el VPS el webhook se registra una vez en el panel de Stripe.
+
+1. En el Dashboard de Stripe (modo de prueba para QA, modo real para producción) ve a **Desarrolladores → Webhooks → Añadir endpoint**.
+2. URL del endpoint: `https://TU_DOMINIO/stripe/webhook` (debe ser HTTPS y accesible desde internet).
+3. Eventos a escuchar: `checkout.session.completed`, `checkout.session.expired` y `refund.failed`.
+4. Copia el **secreto de firma** (`whsec_...`) del endpoint al `.env` del servidor como `STRIPE_WEBHOOK_SECRET`, junto con `STRIPE_SECRET` y `STRIPE_PUBLISHABLE_KEY` del mismo modo (prueba o real). No mezcles claves de prueba con un endpoint real.
+5. Después de editar el `.env` en el servidor: `php artisan config:clear` (o `config:cache` si se usa caché de configuración).
+6. Programador: una tarea de cron de cPanel cada minuto, `php /ruta/al/proyecto/artisan schedule:run`, necesaria para expirar bloqueos y órdenes, reintentar correos y reconciliar con Stripe.
+
+Sin el webhook los pagos igualmente se confirman cuando el cliente vuelve a la página de éxito (se consulta la sesión a Stripe), pero **no** se procesarían las sesiones expiradas, los pagos que el cliente completa sin volver al sitio ni los reembolsos fallidos. El webhook y el cron son obligatorios en producción.
+
 
 ### Velocidad en Windows y recarga de PHP
 
