@@ -37,7 +37,8 @@ class VoucherPdfTest extends CheckoutTestCase
         $this->assertStringContainsString('Marina V Marina, km 5.5 de la Zona Hotelera, Cancún.', $html);
         $this->assertStringContainsString('Llega 30 minutos antes de la salida', $html);
         $this->assertStringContainsString('Adulto (12+)', $html);
-        $this->assertStringContainsString('× 1', $html);
+        // The quantity marker is written as the HTML entity so dompdf renders it with its font.
+        $this->assertStringContainsString('&times; 1', $html);
         $this->assertStringContainsString('Las tarifas nacionales requieren presentar identificación oficial', $html);
         $this->assertStringContainsString('Cancelación gratuita hasta 24 horas antes', $html);
         $this->assertStringContainsString('Ana Traveler', $html);
