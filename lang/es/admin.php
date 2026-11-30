@@ -388,4 +388,99 @@ return [
             'price_mismatch' => 'El total en la salida destino es :new y el actual es :current; deben ser iguales.',
         ],
     ],
+
+    'team' => [
+        'singular' => 'Miembro del equipo',
+        'plural' => 'Equipo',
+
+        'roles' => [
+            'customer' => 'Cliente',
+            'staff' => 'Operador',
+            'admin' => 'Administrador',
+        ],
+
+        'languages' => [
+            'es' => 'Español',
+            'en' => 'Inglés',
+        ],
+
+        'fields' => [
+            'name' => 'Nombre',
+            'email' => 'Correo electrónico',
+            'role' => 'Rol',
+            'active' => 'Activo',
+            'inactive' => 'Inactivo',
+            'email_verified' => 'Correo verificado',
+            'created_at' => 'Fecha de creación',
+            'language' => 'Idioma',
+        ],
+
+        'filters' => [
+            'audience' => 'Vista',
+            'audience_team' => 'Equipo',
+            'audience_customers' => 'Clientes',
+            'audience_all' => 'Todos',
+            'all' => 'Todos',
+        ],
+
+        'actions' => [
+            'create' => 'Crear miembro',
+            'save_role' => 'Guardar rol',
+            'change_role' => 'Cambiar rol',
+            'promote' => 'Promover al equipo',
+            'deactivate' => 'Desactivar',
+            'reactivate' => 'Reactivar',
+            'send_reset' => 'Enviar enlace',
+        ],
+
+        'create' => [
+            'heading' => 'Nuevo miembro del equipo',
+            'description' => 'La cuenta se crea verificada y sin contraseña; la persona recibirá un enlace para elegir la suya.',
+        ],
+
+        'change_role' => [
+            'heading' => 'Cambiar el rol de :name',
+            'description' => 'El cambio se aplica de inmediato. Si deja de ser administrador, perderá el acceso al panel.',
+        ],
+
+        'promote' => [
+            'heading' => 'Promover a :name al equipo',
+            'description' => 'Podrá entrar al panel con el rol elegido y dejará de ser cliente.',
+        ],
+
+        'deactivate' => [
+            'heading' => 'Desactivar la cuenta de :name',
+            'description' => 'Esta persona perderá el acceso al panel y al sitio de inmediato. Podrás reactivarla después.',
+        ],
+
+        'reactivate' => [
+            'heading' => 'Reactivar la cuenta de :name',
+            'description' => 'Recuperará el acceso con el mismo rol que tenía.',
+        ],
+
+        'reset' => [
+            'heading' => 'Enviar enlace de restablecimiento a :name',
+            'description' => 'Se enviará un enlace a :email para que elija una contraseña nueva. Por seguridad no se confirma si el correo se entregó.',
+            'neutral' => 'Solicitud registrada',
+        ],
+
+        'created' => 'Miembro del equipo creado.',
+        'created_hint' => 'Se enviará un enlace a :email para que elija su contraseña.',
+        'role_changed' => 'Rol actualizado.',
+        'deactivated' => 'Cuenta desactivada.',
+        'reactivated' => 'Cuenta reactivada.',
+
+        'errors' => [
+            'blocked' => 'No se pudo completar la acción.',
+            'own_role' => 'No puedes cambiar tu propio rol.',
+            'own_deactivation' => 'No puedes desactivar tu propia cuenta.',
+            'last_admin' => 'No se puede dejar el panel sin un administrador activo.',
+            'invalid_role' => 'El rol seleccionado no es válido.',
+            'invalid_team_role' => 'Un miembro del equipo solo puede tener el rol de operador o administrador.',
+            'invalid_language' => 'El idioma seleccionado no es válido.',
+            'duplicate_email' => 'Ya existe una cuenta con ese correo electrónico.',
+            'invalid_data' => 'Los datos de la cuenta no son válidos.',
+            'reset_throttled' => 'Demasiadas solicitudes para esta cuenta. Inténtalo de nuevo en :seconds segundos.',
+        ],
+    ],
 ];
