@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Services\Admin\TeamException;
+use App\Services\Admin\TeamManager;
 use Illuminate\Console\Command;
 
 class MakeAdmin extends Command
@@ -11,7 +13,7 @@ class MakeAdmin extends Command
 
     protected $description = 'Give the admin role to an existing user';
 
-    public function handle(): int
+    public function handle(TeamManager $team): int
     {
         $user = User::query()->where('email', $this->argument('email'))->first();
 
@@ -33,7 +35,13 @@ class MakeAdmin extends Command
             return self::FAILURE;
         }
 
-        $user->update(['rol_id' => 'admin']);
+        try {
+            $team->promoteToAdmin($user);
+        } catch (TeamException $exception) {
+            $this->error($exception->getMessage());
+
+            return self::FAILURE;
+        }
 
         $this->info("{$user->email} is now an admin.");
 
