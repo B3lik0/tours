@@ -388,4 +388,99 @@ return [
             'price_mismatch' => 'The destination total is :new and the current total is :current; they must be equal.',
         ],
     ],
+
+    'team' => [
+        'singular' => 'Team member',
+        'plural' => 'Team',
+
+        'roles' => [
+            'customer' => 'Customer',
+            'staff' => 'Staff',
+            'admin' => 'Administrator',
+        ],
+
+        'languages' => [
+            'es' => 'Spanish',
+            'en' => 'English',
+        ],
+
+        'fields' => [
+            'name' => 'Name',
+            'email' => 'Email',
+            'role' => 'Role',
+            'active' => 'Active',
+            'inactive' => 'Inactive',
+            'email_verified' => 'Email verified',
+            'created_at' => 'Created at',
+            'language' => 'Language',
+        ],
+
+        'filters' => [
+            'audience' => 'View',
+            'audience_team' => 'Team',
+            'audience_customers' => 'Customers',
+            'audience_all' => 'All',
+            'all' => 'All',
+        ],
+
+        'actions' => [
+            'create' => 'Create member',
+            'save_role' => 'Save role',
+            'change_role' => 'Change role',
+            'promote' => 'Promote to team',
+            'deactivate' => 'Deactivate',
+            'reactivate' => 'Reactivate',
+            'send_reset' => 'Send link',
+        ],
+
+        'create' => [
+            'heading' => 'New team member',
+            'description' => 'The account is created verified and without a password; the person receives a link to choose their own.',
+        ],
+
+        'change_role' => [
+            'heading' => 'Change the role of :name',
+            'description' => 'The change applies immediately. If they stop being an administrator, they lose access to the panel.',
+        ],
+
+        'promote' => [
+            'heading' => 'Promote :name to the team',
+            'description' => 'They can enter the panel with the chosen role and stop being a customer.',
+        ],
+
+        'deactivate' => [
+            'heading' => 'Deactivate the account of :name',
+            'description' => 'This person loses access to the panel and the site immediately. You can reactivate them later.',
+        ],
+
+        'reactivate' => [
+            'heading' => 'Reactivate the account of :name',
+            'description' => 'They regain access with the same role they had.',
+        ],
+
+        'reset' => [
+            'heading' => 'Send a reset link to :name',
+            'description' => 'A link will be sent to :email so they can choose a new password. For security, delivery is never confirmed.',
+            'neutral' => 'Request recorded',
+        ],
+
+        'created' => 'Team member created.',
+        'created_hint' => 'A link will be sent to :email so they can choose their password.',
+        'role_changed' => 'Role updated.',
+        'deactivated' => 'Account deactivated.',
+        'reactivated' => 'Account reactivated.',
+
+        'errors' => [
+            'blocked' => 'The action could not be completed.',
+            'own_role' => 'You cannot change your own role.',
+            'own_deactivation' => 'You cannot deactivate your own account.',
+            'last_admin' => 'The panel cannot be left without an active administrator.',
+            'invalid_role' => 'The selected role is not valid.',
+            'invalid_team_role' => 'A team member can only have the operator or administrator role.',
+            'invalid_language' => 'The selected language is not valid.',
+            'duplicate_email' => 'An account with that email already exists.',
+            'invalid_data' => 'The account details are not valid.',
+            'reset_throttled' => 'Too many requests for this account. Try again in :seconds seconds.',
+        ],
+    ],
 ];
