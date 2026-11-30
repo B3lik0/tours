@@ -517,4 +517,21 @@ return [
             'billing_email' => 'Buzón para solicitudes de factura',
         ],
     ],
+
+    'analytics' => [
+        'heading' => 'Embudo',
+        'period' => 'Periodo',
+        'days' => ':days días',
+        'views' => 'Vistas',
+        'checkouts' => 'Inicios de pago',
+        'payments' => 'Pagos completados',
+        'rate_checkout_view' => 'Inicio de pago / vista',
+        'rate_payment_checkout' => 'Pago / inicio de pago',
+        'rate_payment_view' => 'Pago / vista',
+        'per_tour' => 'Conversión por tour',
+        'tour' => 'Tour',
+        'trend' => 'Tendencia diaria',
+        'day' => 'Día',
+        'no_data' => 'Sin datos en este periodo.',
+    ],
 ];

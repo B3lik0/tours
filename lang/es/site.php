@@ -91,4 +91,10 @@ return [
         'coming_soon' => 'El pago en línea estará disponible muy pronto.',
         'back_to_cart' => 'Volver al carrito',
     ],
+    'cookie_notice' => [
+        'label' => 'Aviso de cookies',
+        'text' => 'Usamos solo cookies necesarias para la sesión, el idioma y la moneda. No usamos rastreadores de terceros.',
+        'link' => 'Política de cookies',
+        'accept' => 'Entendido',
+    ],
 ];

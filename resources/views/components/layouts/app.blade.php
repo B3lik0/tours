@@ -50,6 +50,30 @@
     @if (isset($alternates['es']))
         <link rel="alternate" hreflang="x-default" href="{{ $alternates['es'] }}">
     @endif
+    @php
+        $socialImage = \App\Services\Seo\SeoMeta::image();
+    @endphp
+    <meta property="og:type" content="{{ $routeName === 'tour' ? 'product' : 'website' }}">
+    <meta property="og:site_name" content="{{ config('app.name') }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:locale" content="{{ $locale === 'es' ? 'es_MX' : 'en_US' }}">
+    @foreach (['es' => 'es_MX', 'en' => 'en_US'] as $alternateLocale => $ogLocale)
+        @if ($alternateLocale !== $locale)
+            <meta property="og:locale:alternate" content="{{ $ogLocale }}">
+        @endif
+    @endforeach
+    @if ($socialImage !== null)
+        <meta property="og:image" content="{{ $socialImage }}">
+    @endif
+    <meta name="twitter:card" content="{{ $socialImage !== null ? 'summary_large_image' : 'summary' }}">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $metaDescription }}">
+    @if ($socialImage !== null)
+        <meta name="twitter:image" content="{{ $socialImage }}">
+    @endif
+    @stack('head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-full flex-col bg-slate-50 text-slate-900 antialiased">
@@ -160,5 +184,6 @@
             <p>&copy; {{ date('Y') }} {{ config('app.name') }}. {{ __('site.footer.rights') }}</p>
         </div>
     </footer>
+    <x-cookie-notice />
 </body>
 </html>

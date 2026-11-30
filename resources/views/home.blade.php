@@ -6,6 +6,7 @@
 @endphp
 
 <x-layouts.app :title="$heroTitle" :description="$heroDescription">
+    <x-seo.json-ld :data="$jsonLd" />
     <section class="mb-10 max-w-3xl space-y-3">
         <h1 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{{ $heroTitle }}</h1>
 
