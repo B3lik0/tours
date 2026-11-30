@@ -42,6 +42,8 @@ final class TicketData
         public readonly string $statusLabel,
         public readonly string $statusTone,
         public readonly ?string $bookingCode,
+        public readonly string $publicToken,
+        public readonly bool $voucherEligible,
         public readonly string $contactName,
         public readonly string $contactEmail,
         public readonly string $currency,
@@ -52,7 +54,7 @@ final class TicketData
         public readonly string $locale,
     ) {}
 
-    public static function fromOrder(Order $order, ?string $locale = null): self
+    public static function fromOrder(Order $order, ?string $locale = null, bool $confirmedOnly = false): self
     {
         $order->loadMissing([
             'items.lines.category.translations',
@@ -64,8 +66,14 @@ final class TicketData
         $groups = [];
         $warningGroups = [];
         $seenTours = [];
+        $hasConfirmedItem = $order->items->contains(
+            fn ($item): bool => $item->estado_codigo === 'confirmado',
+        );
 
         foreach ($order->items as $item) {
+            if ($confirmedOnly && $item->estado_codigo !== 'confirmado') {
+                continue;
+            }
             $departure = $item->departure;
             $tour = $departure->tour;
             $tourName = TourContent::field($tour, 'name', $locale) ?? $tour->slug;
@@ -120,6 +128,8 @@ final class TicketData
             statusLabel: trans('checkout.ticket.statuses.'.$order->estado_codigo, [], $locale),
             statusTone: self::statusTone((string) $order->estado_codigo),
             bookingCode: (string) $order->booking_code,
+            publicToken: (string) $order->public_token,
+            voucherEligible: $order->estado_codigo === 'confirmada' && $hasConfirmedItem,
             contactName: (string) $order->contact_name,
             contactEmail: (string) $order->contact_email,
             currency: (string) $order->moneda_codigo,
@@ -164,6 +174,8 @@ final class TicketData
             statusLabel: trans('checkout.ticket.statuses.pendiente', [], $locale),
             statusTone: 'amber',
             bookingCode: null,
+            publicToken: '',
+            voucherEligible: false,
             contactName: trim((string) $contactName),
             contactEmail: trim((string) $contactEmail),
             currency: (string) ($cart['currency'] ?? Currency::DEFAULT),

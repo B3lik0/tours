@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BookingCalendarController;
+use App\Http\Controllers\BookingVoucherController;
 use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
@@ -37,6 +38,9 @@ Route::prefix('{locale}')
         Route::get('booking/{token}/calendar.ics', BookingCalendarController::class)
             ->middleware('throttle:30,1')
             ->name('booking.calendar');
+        Route::get('booking/{token}/voucher.pdf', BookingVoucherController::class)
+            ->middleware('throttle:20,1')
+            ->name('booking.voucher');
 
         Route::get('contact', [PageController::class, 'contact'])->name('contact');
 
