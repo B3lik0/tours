@@ -1,11 +1,21 @@
 @php
     $focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700';
+    $hero = app(\App\Services\Content\PageContent::class)->content('home-hero');
+    $heroTitle = $hero['title'] ?? __('site.home.title');
+    $heroDescription = $hero['description'] ?? __('site.home.subtitle');
 @endphp
 
-<x-layouts.app :title="__('site.home.title')" :description="__('site.home.subtitle')">
+<x-layouts.app :title="$heroTitle" :description="$heroDescription">
     <section class="mb-10 max-w-3xl space-y-3">
-        <h1 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{{ __('site.home.title') }}</h1>
-        <p class="text-lg text-slate-600">{{ __('site.home.subtitle') }}</p>
+        <h1 class="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">{{ $heroTitle }}</h1>
+
+        @if ($hero)
+            <div class="space-y-3 text-lg text-slate-600 [&_a]:text-teal-800 [&_a]:underline [&_p]:leading-7">
+                {!! $hero['body'] !!}
+            </div>
+        @else
+            <p class="text-lg text-slate-600">{{ __('site.home.subtitle') }}</p>
+        @endif
     </section>
 
     <section aria-labelledby="tours-heading">

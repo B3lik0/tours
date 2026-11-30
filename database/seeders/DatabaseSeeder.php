@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CatalogSeeder::class,
             DemoToursSeeder::class,
+            PageSeeder::class,
         ]);
 
         if (app()->environment('local')) {

@@ -125,6 +125,14 @@
     </main>
 
     <footer class="border-t border-slate-200 bg-white">
+        @php
+            $footerSettings = app(\App\Services\Content\SiteSettings::class);
+            $footerWhatsapp = $footerSettings->whatsappUrl();
+            $footerSocial = array_filter([
+                'facebook' => $footerSettings->get('facebook_url'),
+                'instagram' => $footerSettings->get('instagram_url'),
+            ]);
+        @endphp
         <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-slate-600 sm:px-6 md:flex-row md:items-start md:justify-between">
             <div class="max-w-sm space-y-1">
                 <p class="font-semibold text-slate-900">{{ config('app.name') }}</p>
@@ -137,6 +145,17 @@
                 <a href="{{ route('legal', ['locale' => $locale, 'page' => 'privacy']) }}" class="rounded hover:text-teal-800 {{ $focus }}">{{ __('site.legal.privacy.title') }}</a>
                 <a href="{{ route('legal', ['locale' => $locale, 'page' => 'cookies']) }}" class="rounded hover:text-teal-800 {{ $focus }}">{{ __('site.legal.cookies.title') }}</a>
             </nav>
+
+            @if ($footerWhatsapp !== null || $footerSocial !== [])
+                <nav aria-label="{{ __('site.footer.social') }}" class="flex flex-wrap gap-x-5 gap-y-2">
+                    @if ($footerWhatsapp !== null)
+                        <a href="{{ $footerWhatsapp }}" rel="noopener noreferrer" class="rounded hover:text-teal-800 {{ $focus }}">{{ __('site.footer.whatsapp') }}</a>
+                    @endif
+                    @foreach ($footerSocial as $network => $url)
+                        <a href="{{ $url }}" rel="noopener noreferrer" class="rounded hover:text-teal-800 {{ $focus }}">{{ __('site.footer.'.$network) }}</a>
+                    @endforeach
+                </nav>
+            @endif
 
             <p>&copy; {{ date('Y') }} {{ config('app.name') }}. {{ __('site.footer.rights') }}</p>
         </div>

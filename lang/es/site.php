@@ -51,6 +51,7 @@ return [
         'title' => 'Contacto',
         'intro' => 'Escríbenos si tienes dudas antes de reservar.',
         'email' => 'Correo electrónico',
+        'phone' => 'Teléfono',
         'whatsapp' => 'WhatsApp',
         'not_configured' => 'Pendiente de configurar',
         'whatsapp_action' => 'Escribir por WhatsApp',
@@ -71,11 +72,19 @@ return [
             'title' => 'Política de cookies',
             'text' => 'Texto provisional. El sitio usa cookies necesarias para la sesión, el idioma y la moneda; el aviso definitivo detallará cualquier cookie adicional y el mecanismo de consentimiento.',
         ],
+        'cancellation-refund' => [
+            'title' => 'Política de cancelación y reembolso',
+            'text' => 'Texto provisional. Aquí se describirán las condiciones para cancelar una reserva, los plazos aplicables y cómo se procesan los reembolsos.',
+        ],
     ],
     'footer' => [
         'tagline' => 'Reservas en línea con precios en pesos mexicanos y dólares estadounidenses.',
         'legal' => 'Legal',
         'rights' => 'Todos los derechos reservados.',
+        'social' => 'Redes sociales',
+        'facebook' => 'Facebook',
+        'instagram' => 'Instagram',
+        'whatsapp' => 'WhatsApp',
     ],
     'checkout' => [
         'title' => 'Pago',

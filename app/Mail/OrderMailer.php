@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Refund;
+use App\Services\Content\SiteSettings;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -221,7 +222,10 @@ final class OrderMailer
 
     public function internalRecipient(): ?string
     {
-        $recipient = trim((string) config('mail.internal_to'));
+        $recipient = trim((string) app(SiteSettings::class)->get(
+            'internal_notice_email',
+            (string) config('mail.internal_to'),
+        ));
 
         return $recipient === '' ? null : $recipient;
     }
