@@ -8,7 +8,7 @@
 | Stack | **Laravel** (PHP 8.4) con Blade y Livewire (front y backend en un solo proyecto), MySQL, correo por SMTP, Stripe (pagos) |
 | Hosting objetivo | VPS con cPanel **sin acceso root**: PHP 8.4, MySQL y Node 22 (este último solo para compilar los recursos del front) |
 | Origen | Reimplementación en Laravel del prototipo en Node (repositorio `tours-app`), que queda como referencia de comportamiento: Next.js, NestJS, Prisma y Supabase |
-| **Alcance del MVP** | **Portada con tarjetas de tours y marca de recomendado; cada tour con un solo nivel.** Carrito simple en el navegador; filtros, búsqueda, destinos y niveles quedan para la Fase 2 |
+| **Alcance del MVP** | **Portada con tarjetas de tours y marca de recomendado; cada tour con un solo nivel.** Carrito simple guardado en la sesión del servidor; filtros, búsqueda, destinos y niveles quedan para la Fase 2 |
 | Modelo de inventario | Inventario propio; el sistema **solo vende el tour** (sin alojamiento) |
 | Logística | Solo el tour: sin transporte ni recogida; el viajero llega por su cuenta al sitio |
 | Monedas | **MXN** (moneda nacional) y **USD**. En el resto del documento, "moneda nacional" = MXN |
@@ -34,7 +34,7 @@ Sitio web para promocionar y vender un tour guiado. El visitante entra a una por
 ### No objetivos (MVP)
 
 - Filtros, búsqueda y páginas de destino del catálogo (Fase 2).
-- Carrito guardado en el servidor y con varios tours distintos (Fase 2).
+- Carrito persistente (fusionado al iniciar sesión) y con varios tours distintos (Fase 2).
 - Niveles dentro del tour, como PLUS / VIP / DELUXE (Fase 2).
 - Marketplace multi-proveedor (cuentas de proveedores, comisiones, pagos a terceros).
 - Venta de alojamiento (noches de hotel, habitaciones): el sistema **solo vende el tour**.
@@ -79,7 +79,7 @@ Fuentes: página de inicio de amigotours.com/es y dos capturas de la página de 
 | Sitio | La página principal es una portada con tarjetas de tours, con los recomendados primero y marcados; cada tarjeta abre la página del tour; páginas de contacto y legales |
 | Página del tour | Galería, descripción, qué incluye, duración, idiomas, ubicación y punto de encuentro, indicaciones de llegada, política de cancelación, advertencias y formulario de reserva |
 | Reserva | Fecha → hora de inicio → participantes por categoría → total → agregar al carrito |
-| Carrito | Carrito simple guardado en el navegador: una o varias reservas del mismo tour (una por fecha y hora), con resumen y total; de ahí se pasa al checkout |
+| Carrito | Carrito simple guardado en la sesión del servidor: una o varias reservas del mismo tour (una por fecha y hora), con resumen y total; de ahí se pasa al checkout |
 | Precios | Precio por categoría de viajero y por moneda (MXN y USD); precios configurables por fecha; comisión de Stripe absorbida en el precio público |
 | Disponibilidad | Salidas con cupo; generación en lote por regla recurrente |
 | Checkout | Invitado o con cuenta; datos del viajero; aceptación de términos; pago con Stripe (solo tarjeta) |
@@ -95,7 +95,7 @@ Fuentes: página de inicio de amigotours.com/es y dos capturas de la página de 
 ### Fase 2
 
 - Más tours: filtros, búsqueda y páginas de destino; creación y duplicado de tours desde el panel.
-- **Carrito en el servidor**, fusionado al iniciar sesión, y con varios tours distintos.
+- **Carrito persistente**, fusionado al iniciar sesión, y con varios tours distintos (en el MVP vive en la sesión del servidor y se pierde al caducar la sesión).
 - **Niveles dentro del tour** (PLUS, VIP, DELUXE...), cada uno con su descripción, categorías, precios y salidas.
 - Reprogramación por el cliente y con diferencia de precio.
 - Precios por temporada y cambios de precio programados; edición masiva de precios.
@@ -167,13 +167,13 @@ Prioridad: **P0** = bloquea el lanzamiento, **P1** = necesario poco después del
 
 ### 6.4 Reserva y bloqueo de cupo
 
-En el MVP el carrito es simple y vive en el navegador. Puede tener varias reservas del mismo tour (cada una con su fecha, hora y participantes); cada reserva del carrito pasa a ser un `order_item`.
+En el MVP el carrito es simple y vive en la sesión del servidor (decidido el 2026-11-26; el servidor recalcula todos los precios y el cupo, nunca confía en datos del navegador). Puede tener varias reservas del mismo tour (cada una con su fecha, hora y participantes); cada reserva del carrito pasa a ser un `order_item`.
 
 | ID | Requisito | Prioridad |
 |----|-----------|-----------|
-| CRT-1 | "Agregar al carrito" guarda la reserva (fecha, hora, participantes por categoría, moneda y precios vistos) en el navegador; el carrito permite ver el resumen y el total, quitar y editar reservas | P0 |
+| CRT-1 | "Agregar al carrito" guarda la reserva (fecha, hora, participantes por categoría, moneda y precios vistos) en la sesión del servidor; el carrito permite ver el resumen y el total, quitar y editar reservas | P0 |
 | CRT-2 | "Pagar" desde el carrito lleva al checkout con todas las reservas del carrito | P0 |
-| CRT-8 | Carrito guardado en el servidor, fusionado al iniciar sesión, y con varios tours distintos | Fase 2 |
+| CRT-8 | Carrito persistente (se conserva entre sesiones y dispositivos), fusionado al iniciar sesión, y con varios tours distintos | Fase 2 |
 | CRT-3 | Nunca se confía en precios del cliente: el servidor recalcula los totales al pagar | P0 |
 | CRT-4 | Al iniciar el pago se **bloquea** el cupo por **35 minutos**. La sesión de Stripe Checkout se crea con vencimiento de **30 minutos** (el mínimo que permite Stripe) y, al liberarse el bloqueo, la sesión se expira por API | P0 |
 | CRT-5 | Si la salida ya no tiene cupo, el usuario lo ve y puede elegir otra fecha u hora | P0 |
@@ -508,7 +508,7 @@ Total estimado: **14 a 16 semanas**.
 
 | Tema | Decisión |
 |------|----------|
-| Alcance del MVP | Portada con tarjetas de tours y marca de recomendado; cada tour con un solo nivel; carrito simple en el navegador; sin filtros ni búsqueda |
+| Alcance del MVP | Portada con tarjetas de tours y marca de recomendado; cada tour con un solo nivel; carrito simple en la sesión del servidor; sin filtros ni búsqueda |
 | Portada | Mejor UX que abrir directo el tour: tarjetas con recomendados primero, y la página del tour en `/[idioma]/tours/[slug]` |
 | Inventario | Propio; sin proveedores externos |
 | Alcance de venta | Solo el tour; sin hoteles, sin transporte ni recogida |
