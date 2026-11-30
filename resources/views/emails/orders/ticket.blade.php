@@ -93,6 +93,7 @@
             </table>
 
             <p style="margin:8px 0 0;font-size:12px;line-height:1.5;color:#64748b;">{{ __('checkout.currency_note', ['currency' => $ticket->currency]) }}</p>
+            <p style="margin:4px 0 0;font-size:12px;line-height:1.5;color:#64748b;">{{ __('checkout.currency_refund_note', ['currency' => $ticket->currency]) }}</p>
         </td>
     </tr>
 
