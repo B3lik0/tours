@@ -51,6 +51,7 @@ return [
         'title' => 'Contact',
         'intro' => 'Write to us if you have questions before booking.',
         'email' => 'Email',
+        'phone' => 'Phone',
         'whatsapp' => 'WhatsApp',
         'not_configured' => 'Not configured yet',
         'whatsapp_action' => 'Message us on WhatsApp',
@@ -71,11 +72,19 @@ return [
             'title' => 'Cookie policy',
             'text' => 'Placeholder text. The site uses cookies required for the session, language and currency; the final notice will detail any additional cookies and the consent mechanism.',
         ],
+        'cancellation-refund' => [
+            'title' => 'Cancellation and refund policy',
+            'text' => 'Placeholder text. This policy will describe the conditions for cancelling a booking, the applicable deadlines and how refunds are processed.',
+        ],
     ],
     'footer' => [
         'tagline' => 'Online booking with prices in Mexican pesos and US dollars.',
         'legal' => 'Legal',
         'rights' => 'All rights reserved.',
+        'social' => 'Social links',
+        'facebook' => 'Facebook',
+        'instagram' => 'Instagram',
+        'whatsapp' => 'WhatsApp',
     ],
     'checkout' => [
         'title' => 'Checkout',

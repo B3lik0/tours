@@ -2,21 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Content\PageContent;
 use Illuminate\Contracts\View\View;
 
 class PageController extends Controller
 {
-    public function contact(): View
+    public function contact(PageContent $content): View
     {
         return view('contact', [
-            'contact' => config('site.contact'),
+            'pageContent' => $content->content('contact'),
         ]);
     }
 
-    public function legal(string $locale, string $page): View
+    public function legal(PageContent $content, string $locale, string $page): View
     {
-        abort_unless(in_array($page, ['terms', 'privacy', 'cookies'], true), 404);
+        abort_unless(in_array($page, ['terms', 'privacy', 'cookies', 'cancellation-refund'], true), 404);
 
-        return view('legal', ['page' => $page]);
+        return view('legal', [
+            'page' => $page,
+            'pageContent' => $content->content($page),
+        ]);
     }
 }
