@@ -100,6 +100,7 @@
             <span class="text-xl font-bold tabular-nums text-slate-900">{{ \App\Services\Currency::format($ticket->total, $ticket->currency) }}</span>
         </div>
         <p class="mt-2 text-xs text-slate-500">{{ __('checkout.currency_note', ['currency' => $ticket->currency]) }}</p>
+        <p class="mt-1 text-xs text-slate-500">{{ __('checkout.currency_refund_note', ['currency' => $ticket->currency]) }}</p>
     </div>
 
     @if ($ticket->warningGroups !== [])

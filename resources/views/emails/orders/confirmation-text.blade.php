@@ -39,6 +39,8 @@
 {{ __('mail.order_confirmation.link_hint') }}
 {{ $confirmationUrl }}
 
+{{ __('mail.order_confirmation.voucher_attached') }}
+
 @if ($ticket->calendar !== null)
 {{ __('checkout.calendar.title') }}
 @foreach ($ticket->calendar['google'] as $link)

@@ -4,9 +4,13 @@ namespace App\Mail;
 
 use App\Models\Order;
 use App\Services\Checkout\TicketData;
+use App\Services\Voucher\VoucherPdf;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 final class OrderConfirmationMail extends Mailable
 {
@@ -51,5 +55,29 @@ final class OrderConfirmationMail extends Mailable
             view: 'emails.orders.confirmation',
             text: 'emails.orders.confirmation-text',
         );
+    }
+
+    /**
+     * A voucher problem must never block the confirmation email.
+     *
+     * @return array<int, Attachment>
+     */
+    public function attachments(): array
+    {
+        try {
+            $pdf = app(VoucherPdf::class)->render($this->order, $this->locale);
+        } catch (Throwable $exception) {
+            Log::error('Could not generate the voucher PDF attachment', [
+                'order_id' => $this->order->id,
+                'exception' => $exception,
+            ]);
+
+            return [];
+        }
+
+        return [
+            Attachment::fromData(fn (): string => $pdf, 'voucher-'.$this->order->booking_code.'.pdf')
+                ->withMime('application/pdf'),
+        ];
     }
 }

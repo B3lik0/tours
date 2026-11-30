@@ -27,6 +27,7 @@ return [
         'warnings' => 'Advertencias importantes',
         'warning_amount' => 'Costo adicional en el sitio: :amount (se paga en el sitio, no en línea).',
         'view_booking' => 'Ver el estado de tu reserva',
+        'voucher_attached' => 'Adjuntamos tu voucher en PDF a este correo; llévalo contigo al punto de encuentro.',
         'link_hint' => 'Puedes consultar tu reserva con este enlace:',
         'closing' => 'Si tienes alguna pregunta, responde a este correo y te ayudamos.',
         'footer' => 'Recibiste este correo porque hiciste una reserva en :app.',
