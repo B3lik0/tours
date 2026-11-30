@@ -14,6 +14,8 @@
         <x-ticket :ticket="$ticket" />
 
         <aside class="space-y-6 lg:sticky lg:top-6">
+            <x-voucher-action :ticket="$ticket" />
+
             @if ($ticket->calendar !== null)
                 <x-calendar-actions :calendar="$ticket->calendar" />
             @endif

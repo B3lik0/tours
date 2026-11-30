@@ -27,6 +27,7 @@ return [
         'warnings' => 'Important warnings',
         'warning_amount' => 'Additional cost on site: :amount (paid on site, not online).',
         'view_booking' => 'View your booking',
+        'voucher_attached' => 'We have attached your voucher as a PDF to this email; take it with you to the meeting point.',
         'link_hint' => 'You can check your booking with this link:',
         'closing' => 'If you have any questions, reply to this email and we will help you.',
         'footer' => 'You received this email because you booked with :app.',

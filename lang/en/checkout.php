@@ -13,6 +13,7 @@ return [
     'date_time' => ':date at :time',
     'total' => 'Total',
     'currency_note' => 'Prices in :currency. They include all fees and taxes.',
+    'currency_refund_note' => 'The currency chosen at checkout (:currency) is also the one used for any return or refund.',
 
     'ticket' => [
         'aria' => 'Booking ticket',
@@ -47,6 +48,17 @@ return [
         'cancellation' => 'Free cancellation up to :hours hours before the departure starts. After that window, no refund applies.',
         'duration_assumed' => 'Estimated duration: 3 hours (the tour has no configured duration).',
         'confirmation' => 'Check your booking',
+    ],
+
+    'voucher' => [
+        'title' => 'Your voucher',
+        'hint' => 'Take it with you to the meeting point.',
+        'download' => 'Download voucher (PDF)',
+        'aria' => 'Download the booking :code voucher as a PDF',
+        'document_title' => 'Booking voucher',
+        'cancellation' => 'Free cancellation up to :hours hours before the departure starts. After that window, no refund applies.',
+        'show_note' => 'Show this voucher at the meeting point. If you booked a national rate, present official photo ID (INE or passport) as well.',
+        'confirmation_url' => 'Check your booking online:',
     ],
 
     'warnings_title' => 'Tour warnings',

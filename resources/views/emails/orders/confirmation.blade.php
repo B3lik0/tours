@@ -23,6 +23,8 @@
         </tr>
     </table>
 
+    <p style="margin:0 0 24px;">{{ __('mail.order_confirmation.voucher_attached') }}</p>
+
     @if ($ticket->calendar !== null)
         @include('emails.orders.calendar', ['calendar' => $ticket->calendar])
     @endif

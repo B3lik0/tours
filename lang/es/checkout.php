@@ -13,6 +13,7 @@ return [
     'date_time' => ':date a las :time',
     'total' => 'Total',
     'currency_note' => 'Precios en :currency. Incluyen todas las tasas e impuestos.',
+    'currency_refund_note' => 'La moneda elegida al pagar (:currency) es la que se usa también para cualquier devolución o reembolso.',
 
     'ticket' => [
         'aria' => 'Boleto de reserva',
@@ -47,6 +48,17 @@ return [
         'cancellation' => 'Cancelación gratuita hasta :hours horas antes del inicio de la salida. Después de ese plazo no aplica reembolso.',
         'duration_assumed' => 'Duración estimada: 3 horas (el tour no tiene una duración configurada).',
         'confirmation' => 'Consulta tu reserva',
+    ],
+
+    'voucher' => [
+        'title' => 'Tu voucher',
+        'hint' => 'Llévalo contigo al punto de encuentro.',
+        'download' => 'Descargar voucher (PDF)',
+        'aria' => 'Descargar en PDF el voucher de la reserva :code',
+        'document_title' => 'Voucher de reserva',
+        'cancellation' => 'Cancelación gratuita hasta :hours horas antes del inicio de la salida. Después de ese plazo no aplica reembolso.',
+        'show_note' => 'Muestra este voucher en el punto de encuentro. Si tu tarifa es nacional, presenta también una identificación oficial (INE o pasaporte).',
+        'confirmation_url' => 'Consulta tu reserva en línea:',
     ],
 
     'warnings_title' => 'Advertencias del tour',
