@@ -52,6 +52,11 @@ class Login extends Component
         RateLimiter::clear($this->throttleKey());
         session()->regenerate();
 
+        // The admin panel shares this session; never send a customer back to its intended /admin URL.
+        if (str_starts_with(parse_url((string) session('url.intended'), PHP_URL_PATH) ?? '', '/admin')) {
+            session()->forget('url.intended');
+        }
+
         $this->redirectIntended(route('home', ['locale' => $this->locale]));
     }
 
