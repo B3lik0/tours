@@ -4,6 +4,7 @@
 @endphp
 
 <x-layouts.app :title="$tourName" :description="$content['summary']">
+    <x-seo.json-ld :data="$jsonLd ?? []" />
     <div class="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div class="space-y-10">
         <div>

@@ -517,4 +517,21 @@ return [
             'billing_email' => 'Mailbox for invoice requests',
         ],
     ],
+
+    'analytics' => [
+        'heading' => 'Funnel',
+        'period' => 'Period',
+        'days' => ':days days',
+        'views' => 'Views',
+        'checkouts' => 'Checkout starts',
+        'payments' => 'Completed payments',
+        'rate_checkout_view' => 'Checkout / view',
+        'rate_payment_checkout' => 'Payment / checkout',
+        'rate_payment_view' => 'Payment / view',
+        'per_tour' => 'Conversion by tour',
+        'tour' => 'Tour',
+        'trend' => 'Daily trend',
+        'day' => 'Day',
+        'no_data' => 'No data for this period.',
+    ],
 ];

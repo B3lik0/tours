@@ -4,6 +4,7 @@ namespace App\Livewire\Checkout;
 
 use App\Models\User;
 use App\Services\Account\PhoneNumber;
+use App\Services\Analytics\Analytics;
 use App\Services\Cart;
 use App\Services\Checkout\CheckoutException;
 use App\Services\Checkout\CheckoutService;
@@ -103,6 +104,12 @@ class Page extends Component
         if (auth()->check()) {
             $this->storePhoneOnAccount(auth()->user());
         }
+
+        app(Analytics::class)->record(Analytics::CHECKOUT_START, [
+            'tour_id' => $cart['lines'][0]['tour']->id ?? null,
+            'locale' => app()->getLocale(),
+            'moneda_codigo' => $cart['currency'],
+        ]);
 
         $this->redirect($start->redirectUrl);
     }

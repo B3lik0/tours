@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\Tour;
+use App\Services\Analytics\Analytics;
 use App\Services\Currency;
+use App\Services\Seo\StructuredData;
 use App\Services\TourCatalog;
 use App\Services\TourContent;
 use Illuminate\Contracts\View\View;
@@ -28,12 +30,19 @@ class TourController extends Controller
         $currency = Currency::current();
         $fromPrice = TourCatalog::startingPrice($tour, $currency);
 
+        app(Analytics::class)->record(Analytics::TOUR_VIEW, [
+            'tour_id' => $tour->id,
+            'locale' => $locale,
+            'moneda_codigo' => $currency,
+        ]);
+
         return view('tour', [
             'tour' => $tour,
             'content' => $content,
             'locale' => $locale,
             'currency' => $currency,
             'fromPrice' => $fromPrice,
+            'jsonLd' => StructuredData::tour($tour, $content, $locale, $currency, $fromPrice),
         ]);
     }
 }

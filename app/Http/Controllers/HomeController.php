@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Tour;
 use App\Services\Currency;
 use App\Services\Format;
+use App\Services\Seo\StructuredData;
 use App\Services\TourCatalog;
 use App\Services\TourContent;
 use Illuminate\Contracts\View\View;
@@ -46,6 +47,7 @@ class HomeController extends Controller
             'tours' => $tours,
             'locale' => $locale,
             'currency' => $currency,
+            'jsonLd' => StructuredData::home($locale),
         ]);
     }
 

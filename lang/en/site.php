@@ -91,4 +91,10 @@ return [
         'coming_soon' => 'Online payment will be available very soon.',
         'back_to_cart' => 'Back to cart',
     ],
+    'cookie_notice' => [
+        'label' => 'Cookie notice',
+        'text' => 'We only use cookies needed for your session, language and currency. We do not use third-party trackers.',
+        'link' => 'Cookie policy',
+        'accept' => 'Got it',
+    ],
 ];
