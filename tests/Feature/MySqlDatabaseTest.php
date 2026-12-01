@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class MySqlDatabaseTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_test_database_uses_mysql_and_row_locking_runs(): void
     {
         $this->assertSame('mysql', DB::connection()->getDriverName());
