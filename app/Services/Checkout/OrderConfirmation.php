@@ -11,6 +11,7 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\PaymentEvent;
 use App\Models\Refund;
+use App\Services\Alerts\OperationalAlert;
 use App\Services\Availability;
 use App\Services\Stripe\StripeGateway;
 use App\Services\Stripe\StripeSession;
@@ -28,6 +29,7 @@ final class OrderConfirmation
 {
     public function __construct(
         private readonly StripeGateway $gateway,
+        private readonly OperationalAlert $alerts,
     ) {}
 
     public function handlePaidSession(
@@ -104,6 +106,16 @@ final class OrderConfirmation
                 'session_currency' => $session->currency,
                 'order_currency' => $order->moneda_codigo,
             ]);
+
+            $this->alerts->notify('webhook.amount_mismatch', __('admin.alerts.codes.webhook_amount_mismatch'), [
+                'order_id' => $order->id,
+                'booking_code' => $order->booking_code,
+                'session_id' => $session->id,
+                'session_amount' => $session->amountTotal,
+                'order_amount' => (int) $order->total,
+                'session_currency' => $session->currency,
+                'order_currency' => $order->moneda_codigo,
+            ], 'error');
 
             return false;
         }
@@ -271,6 +283,15 @@ final class OrderConfirmation
 
             $order->refresh();
 
+            $this->alerts->notify('payment.paid_without_capacity', __('admin.alerts.codes.payment_paid_without_capacity'), [
+                'order_id' => $order->id,
+                'booking_code' => $order->booking_code,
+                'refund_id' => $refund?->id,
+                'refund_state' => $refund?->estado_codigo,
+                'amount' => (int) $order->total,
+                'currency' => $order->moneda_codigo,
+            ], 'critical');
+
             $this->dispatchSafely(new OrderPaidWithoutCapacity($order, $refund));
         }
     }
@@ -309,6 +330,14 @@ final class OrderConfirmation
                 'order_id' => $refund->order_id,
                 'exception' => $exception,
             ]);
+
+            $this->alerts->notify('refund.outcome_unknown', __('admin.alerts.codes.refund_outcome_unknown'), [
+                'refund_id' => $refund->id,
+                'order_id' => $refund->order_id,
+                'amount' => (int) $refund->amount,
+                'currency' => $refund->moneda_codigo,
+                'error' => $exception::class,
+            ], 'warning');
         }
     }
 

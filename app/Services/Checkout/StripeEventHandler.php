@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\PaymentEvent;
 use App\Models\Refund;
+use App\Services\Alerts\OperationalAlert;
 use App\Services\Stripe\StripeSession;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,7 @@ final class StripeEventHandler
     public function __construct(
         private readonly OrderConfirmation $confirmation,
         private readonly OrderExpiration $expiration,
+        private readonly OperationalAlert $alerts,
     ) {}
 
     /**
@@ -125,6 +127,14 @@ final class StripeEventHandler
                 }
 
                 $refund->forceFill(['estado_codigo' => 'fallido'])->save();
+
+                $this->alerts->notify('refund.failed', __('admin.alerts.codes.refund_failed'), [
+                    'refund_id' => $refund->id,
+                    'order_id' => $refund->order_id,
+                    'stripe_refund_id' => $object['id'] ?? null,
+                    'amount' => (int) $refund->amount,
+                    'currency' => $refund->moneda_codigo,
+                ], 'error');
             });
         } catch (UniqueConstraintViolationException) {
             // Duplicate delivery: already processed.

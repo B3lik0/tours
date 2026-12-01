@@ -7,6 +7,7 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Refund;
 use App\Services\Admin\AuditLogger;
+use App\Services\Alerts\OperationalAlert;
 use App\Services\Currency;
 use App\Services\Stripe\StripeGateway;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,7 @@ final class RefundService
     public function __construct(
         private readonly StripeGateway $gateway,
         private readonly AuditLogger $audit,
+        private readonly OperationalAlert $alerts,
     ) {}
 
     /**
@@ -196,6 +198,14 @@ final class RefundService
                     'refund_id' => $refund->id,
                 ]);
 
+                $this->alerts->notify('refund.outcome_unknown', __('admin.alerts.codes.refund_outcome_unknown'), [
+                    'refund_id' => $refund->id,
+                    'order_id' => $refund->order_id,
+                    'amount' => (int) $refund->amount,
+                    'currency' => $refund->moneda_codigo,
+                    'error' => $exception::class,
+                ], 'warning');
+
                 throw new RefundException(__('admin.bookings.errors.outcome_unknown'), previous: $exception);
             }
 
@@ -206,6 +216,14 @@ final class RefundService
             ]);
 
             $this->markFailed($refund);
+
+            $this->alerts->notify('refund.failed', __('admin.alerts.codes.refund_failed'), [
+                'refund_id' => $refund->id,
+                'order_id' => $refund->order_id,
+                'amount' => (int) $refund->amount,
+                'currency' => $refund->moneda_codigo,
+                'error' => $exception::class,
+            ], 'error');
 
             throw new RefundException(__('admin.bookings.errors.gateway_failed'), previous: $exception);
         }

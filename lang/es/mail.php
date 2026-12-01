@@ -103,4 +103,19 @@ return [
         ],
         'footer' => 'Aviso automático del sistema de reservas.',
     ],
+
+    'alerts' => [
+        'kicker' => 'Alerta operativa',
+        'subject' => '[Tours] :title',
+        'preheader' => 'Alerta operativa :code.',
+        'intro' => 'El sistema detectó un problema en un flujo de dinero o en una tarea programada. Revisa el panel y resuélvela cuando esté atendida.',
+        'code' => 'Código',
+        'severity' => 'Severidad',
+        'time' => 'Hora',
+        'context' => 'Contexto',
+        'no_context' => 'Sin contexto adicional.',
+        'link_hint' => 'Puedes revisar y resolver la alerta en el panel de administración:',
+        'link' => 'Abrir las alertas operativas',
+        'footer' => 'Aviso automático del sistema de reservas.',
+    ],
 ];

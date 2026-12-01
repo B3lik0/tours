@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Order;
+use App\Services\Alerts\OperationalAlert;
 use App\Services\Checkout\OrderConfirmation;
 use App\Services\Checkout\OrderExpiration;
 use App\Services\Stripe\StripeGateway;
@@ -20,6 +21,7 @@ class StripeReconcile extends Command
         StripeGateway $gateway,
         OrderConfirmation $confirmation,
         OrderExpiration $expiration,
+        OperationalAlert $alerts,
     ): int {
         $orders = Order::query()
             ->where('estado_codigo', 'pendiente')
@@ -46,6 +48,11 @@ class StripeReconcile extends Command
             if ($session->isPaid()) {
                 if ($confirmation->handlePaidSession($order, $session)->isConfirmed()) {
                     $confirmed++;
+
+                    $alerts->notify('reconcile.corrected_order', __('admin.alerts.codes.reconcile_corrected_order'), [
+                        'order_id' => $order->id,
+                        'booking_code' => $order->booking_code,
+                    ], 'info');
                 }
 
                 continue;

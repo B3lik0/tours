@@ -10,6 +10,7 @@ use App\Models\OrderItem;
 use App\Models\OrderItemLine;
 use App\Models\OrderWarningAck;
 use App\Models\User;
+use App\Services\Alerts\OperationalAlert;
 use App\Services\Availability;
 use App\Services\Cart;
 use App\Services\Currency;
@@ -31,6 +32,7 @@ final class CheckoutService
     public function __construct(
         private readonly StripeGateway $gateway,
         private readonly OrderExpiration $expiration,
+        private readonly OperationalAlert $alerts,
     ) {}
 
     /**
@@ -157,12 +159,24 @@ final class CheckoutService
                 'exception' => $exception,
             ]);
 
+            $this->alerts->notify('stripe.session_create_failed', __('admin.alerts.codes.stripe_session_create_failed'), [
+                'order_id' => $order->id,
+                'booking_code' => $order->booking_code,
+                'error' => $exception::class,
+            ], 'error');
+
             $this->expiration->releaseAfterFailedSession($order);
 
             throw new CheckoutException(__('checkout.errors.stripe'), previous: $exception);
         }
 
         if ($session->url === null) {
+            $this->alerts->notify('stripe.session_create_failed', __('admin.alerts.codes.stripe_session_create_failed'), [
+                'order_id' => $order->id,
+                'booking_code' => $order->booking_code,
+                'error' => 'missing_checkout_url',
+            ], 'error');
+
             $this->expiration->releaseAfterFailedSession($order);
 
             throw new CheckoutException(__('checkout.errors.stripe'));

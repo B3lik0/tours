@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookingCalendarController;
 use App\Http\Controllers\BookingVoucherController;
 use App\Http\Controllers\CurrencyController;
+use App\Http\Controllers\HealthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\SeoController;
@@ -35,6 +36,7 @@ Route::post('cookie-notice', function (Request $request) {
 
     return back();
 })->name('cookie-notice.ack');
+Route::get('health/{token}', HealthController::class)->name('health');
 
 Route::get('/', function (Request $request) {
     $locale = 'es';

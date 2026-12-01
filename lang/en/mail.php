@@ -103,4 +103,19 @@ return [
         ],
         'footer' => 'Automatic notice from the booking system.',
     ],
+
+    'alerts' => [
+        'kicker' => 'Operational alert',
+        'subject' => '[Tours] :title',
+        'preheader' => 'Operational alert :code.',
+        'intro' => 'The system detected a problem in a money flow or a scheduled task. Review it in the panel and resolve it once it is handled.',
+        'code' => 'Code',
+        'severity' => 'Severity',
+        'time' => 'Time',
+        'context' => 'Context',
+        'no_context' => 'No additional context.',
+        'link_hint' => 'You can review and resolve the alert in the admin panel:',
+        'link' => 'Open operational alerts',
+        'footer' => 'Automatic notice from the booking system.',
+    ],
 ];
