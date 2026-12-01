@@ -41,6 +41,8 @@
 
 {{ __('mail.order_confirmation.voucher_attached') }}
 
+{{ __('mail.order_confirmation.invoice_hint') }} {{ route('booking.invoice', ['locale' => app()->getLocale(), 'token' => $order->public_token]) }}
+
 @if ($ticket->calendar !== null)
 {{ __('checkout.calendar.title') }}
 @foreach ($ticket->calendar['google'] as $link)

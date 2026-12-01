@@ -25,6 +25,8 @@
                 @if ($ticket->calendar !== null)
                     <x-calendar-actions :calendar="$ticket->calendar" />
                 @endif
+
+                <x-invoice-action :ticket="$ticket" />
             </aside>
         @endif
     </div>
