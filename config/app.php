@@ -56,6 +56,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Health Endpoint Token
+    |--------------------------------------------------------------------------
+    |
+    | Secret path token for GET /health/{token}. An empty value disables the
+    | route with a 404 so a missing deployment variable never exposes it.
+    |
+    */
+
+    'health_token' => env('HEALTH_TOKEN'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

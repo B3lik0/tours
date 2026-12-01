@@ -517,4 +517,39 @@ return [
             'billing_email' => 'Buzón para solicitudes de factura',
         ],
     ],
+
+    'alerts' => [
+        'title' => 'Alertas operativas',
+        'critical_pending' => 'Alertas de error o críticas sin resolver: :count',
+        'empty' => 'No hay alertas pendientes.',
+        'columns' => [
+            'code' => 'Código',
+            'severity' => 'Severidad',
+            'title' => 'Alerta',
+            'occurred_at' => 'Última vez',
+            'occurrences' => 'Veces',
+        ],
+        'severities' => [
+            'info' => 'Información',
+            'warning' => 'Aviso',
+            'error' => 'Error',
+            'critical' => 'Crítico',
+        ],
+        'actions' => [
+            'resolve' => 'Marcar como resuelta',
+            'resolved' => 'Alerta resuelta.',
+        ],
+        'codes' => [
+            'webhook_handler_failed' => 'Falló el procesamiento de un webhook de Stripe',
+            'webhook_amount_mismatch' => 'El monto o la moneda del pago no coinciden con la orden',
+            'payment_paid_without_capacity' => 'Se recibió un pago sin cupo disponible; se reembolsa',
+            'refund_failed' => 'Stripe rechazó un reembolso',
+            'refund_outcome_unknown' => 'El resultado del reembolso es desconocido; queda pendiente',
+            'refund_stuck_pending' => 'Un reembolso pendiente sigue sin resolverse',
+            'stripe_session_create_failed' => 'No se pudo crear la sesión de pago de Stripe',
+            'reconcile_corrected_order' => 'La conciliación confirmó una orden que estaba pendiente',
+            'email_confirmation_exhausted' => 'El correo de confirmación agotó sus intentos',
+            'scheduler_stale' => 'El programador de tareas no está corriendo',
+        ],
+    ],
 ];

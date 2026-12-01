@@ -2,10 +2,11 @@
 
 namespace App\Console\Commands;
 
-use App\Mail\OrderMailState;
 use App\Mail\OrderMailer;
+use App\Mail\OrderMailState;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Services\Alerts\OperationalAlert;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
@@ -178,6 +179,13 @@ class SendOrderEmails extends Command
             Log::error('Giving up on the order confirmation email', [
                 'order_id' => $orderId,
             ]);
+
+            app(OperationalAlert::class)->notify(
+                'email.confirmation_exhausted',
+                __('admin.alerts.codes.email_confirmation_exhausted'),
+                ['order_id' => $orderId],
+                'warning',
+            );
         }
 
         if (config('mail.internal_to') !== null && trim((string) config('mail.internal_to')) !== '') {

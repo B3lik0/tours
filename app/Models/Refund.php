@@ -19,11 +19,12 @@ class Refund extends Model
         'stripe_refund_id',
         'idempotency_key',
         'reason',
+        'retry_count',
     ];
 
     protected function casts(): array
     {
-        return ['amount' => 'integer'];
+        return ['amount' => 'integer', 'retry_count' => 'integer'];
     }
 
     public function order(): BelongsTo

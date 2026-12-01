@@ -67,7 +67,8 @@ class SendOrderEmailsCommandTest extends MailTestCase
 
         $this->artisan('orders:send-emails')->assertSuccessful();
 
-        Mail::assertNothingSent();
+        // The exhausted-confirmation alert is a new email; no booking email goes out.
+        Mail::assertNotSent(OrderConfirmationMail::class);
         $this->assertSame(5, $order->fresh()->confirmation_email_attempts);
 
         Log::shouldHaveReceived('error')
@@ -96,7 +97,10 @@ class SendOrderEmailsCommandTest extends MailTestCase
 
         $this->artisan('orders:send-emails')->assertSuccessful();
 
-        Mail::assertNothingSent();
+        // The exhausted-confirmation alert is a new email; no booking email goes out.
+        Mail::assertNotSent(OrderConfirmationMail::class);
+        Mail::assertNotSent(InternalNewBookingMail::class);
+        Mail::assertNotSent(LatePaymentNoCapacityMail::class);
 
         Log::shouldHaveReceived('error')
             ->withArgs(fn (string $message, array $context = []) => $message === 'Giving up on the order confirmation email'

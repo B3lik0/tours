@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookingCalendarController;
 use App\Http\Controllers\BookingVoucherController;
 use App\Http\Controllers\CurrencyController;
+use App\Http\Controllers\HealthController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\StripeWebhookController;
@@ -13,6 +14,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::post('stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');
+
+Route::get('health/{token}', HealthController::class)->name('health');
 
 Route::get('/', function (Request $request) {
     $locale = 'es';

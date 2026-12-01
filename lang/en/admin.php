@@ -517,4 +517,39 @@ return [
             'billing_email' => 'Mailbox for invoice requests',
         ],
     ],
+
+    'alerts' => [
+        'title' => 'Operational alerts',
+        'critical_pending' => 'Unresolved error or critical alerts: :count',
+        'empty' => 'There are no pending alerts.',
+        'columns' => [
+            'code' => 'Code',
+            'severity' => 'Severity',
+            'title' => 'Alert',
+            'occurred_at' => 'Last seen',
+            'occurrences' => 'Count',
+        ],
+        'severities' => [
+            'info' => 'Information',
+            'warning' => 'Warning',
+            'error' => 'Error',
+            'critical' => 'Critical',
+        ],
+        'actions' => [
+            'resolve' => 'Mark as resolved',
+            'resolved' => 'Alert resolved.',
+        ],
+        'codes' => [
+            'webhook_handler_failed' => 'Stripe webhook processing failed',
+            'webhook_amount_mismatch' => 'Payment amount or currency does not match the order',
+            'payment_paid_without_capacity' => 'Payment received without capacity; refunding',
+            'refund_failed' => 'Stripe rejected a refund',
+            'refund_outcome_unknown' => 'Refund outcome unknown; left pending',
+            'refund_stuck_pending' => 'A pending refund is still unresolved',
+            'stripe_session_create_failed' => 'The Stripe Checkout Session could not be created',
+            'reconcile_corrected_order' => 'Reconciliation confirmed a pending order',
+            'email_confirmation_exhausted' => 'The order confirmation email gave up',
+            'scheduler_stale' => 'The scheduler is not running',
+        ],
+    ],
 ];
