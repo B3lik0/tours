@@ -41,6 +41,34 @@ Requisitos: Docker con Compose. El entorno levanta PHP 8.4 (FPM), nginx, MySQL 8
 - Para desarrollo del front, el servicio `node` también permite `docker compose run --rm node npm run dev`.
 - Detener el entorno: `docker compose down` (agregar `-v` solo si se quiere borrar la base de datos local).
 
+### Pruebas en paralelo
+
+La suite completa tarda unos 11 minutos en serie. Los workers siguen usando el mismo comando de siempre (un archivo, una carpeta o un `--filter` no cambian):
+
+```powershell
+powershell -NoProfile -File scripts/phpunit-host.ps1 -TestDb tours_test_l13 tests/Feature/HomeTest.php
+```
+
+El coordinador puede correr toda la suite en serie o en paralelo. En ambos casos se respeta el mutex global, así que solo hay una corrida a la vez en la máquina:
+
+```powershell
+# Serie (el timeout por defecto de 300 s no alcanza para la suite completa)
+powershell -NoProfile -File scripts/phpunit-host.ps1 -TestDb tours_test_main -All -TimeoutSeconds 1800
+
+# Paralelo: 4 procesos por defecto; se permiten de 2 a 8
+powershell -NoProfile -File scripts/phpunit-host.ps1 -TestDb tours_test_main -All -Parallel -Processes 4 -TimeoutSeconds 900
+```
+
+En paralelo, Laravel crea una base por proceso a partir de `-TestDb`: `tours_test_main_test_1`, `tours_test_main_test_2`, etc. Se crean solas cuando faltan, el esquema lo construyen los traits de siempre (`RefreshDatabase`, `DatabaseMigrations`) y se eliminan al terminar. La base recibida con `-TestDb` no se toca. Las vistas Blade compiladas van a una carpeta temporal única por corrida (`%TEMP%\tours-test-views-<id>\test_<n>`); el cache, la sesión, la cola y el correo ya son `array`/`sync`/`array`, `Storage::fake` agrega el token del proceso y las pruebas que escriben archivos usan nombres únicos.
+
+Si una corrida paralela se mata a la mitad, pueden quedar bases `tours_test_*_test_<n>`. La siguiente corrida recrea las de los procesos que usa, pero los tokens huérfanos (por ejemplo, un `_test_6` de una corrida con 6 procesos) se borran a mano con el usuario `tours_worker`:
+
+```powershell
+php -r '$pdo = new PDO("mysql:host=127.0.0.1;port=3308", "tours_worker", "tours_dev"); foreach ($pdo->query("SHOW DATABASES")->fetchAll(PDO::FETCH_COLUMN) as $db) { if (preg_match("/^tours_test_.+_test_[0-9]+$/", $db) === 1) { $pdo->exec("DROP DATABASE `" . $db . "`"); echo "Eliminada: " . $db . "\n"; } }'
+```
+
+Por seguridad, `tests/bootstrap.php` se niega a arrancar la suite, antes de tocar la base, si `DB_DATABASE` no empieza con `tours_test` o si `APP_ENV` no es `testing`; el mensaje explica cómo corregirlo (`APP_ENV=testing`, o el runner que ya lo exporta).
+
 ## Stripe local
 
 Las claves de Stripe viven solo en el `.env` local y nunca se versionan; `.env.example` las mantiene vacías. Completa:
