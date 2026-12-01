@@ -20,6 +20,8 @@
                 <x-calendar-actions :calendar="$ticket->calendar" />
             @endif
 
+            <x-invoice-action :ticket="$ticket" />
+
             <x-account.booking-cancellation
                 :cancellation="$cancellation"
                 :modal-item="$modalItem"

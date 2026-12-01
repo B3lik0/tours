@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Refund;
 use App\Services\Currency;
+use Carbon\CarbonImmutable;
 use Filament\Infolists\Components\RepeatableEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Callout;
@@ -62,7 +63,7 @@ class OrderInfolist
                         ->badge()
                         ->formatStateUsing(fn (?string $state): string => $state === null
                             ? __('admin.bookings.no')
-                            : __('admin.bookings.yes'))
+                            : __('admin.bookings.yes').' · '.CarbonImmutable::parse($state)->locale(app()->getLocale())->isoFormat('LL'))
                         ->color(fn (?string $state): string => $state === null ? 'gray' : 'success'),
                 ]),
             Section::make(__('admin.bookings.sections.payments'))

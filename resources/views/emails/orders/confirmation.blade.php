@@ -5,6 +5,7 @@
 
 @section('content')
     @php($font = '-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif')
+    @php($invoiceUrl = route('booking.invoice', ['locale' => app()->getLocale(), 'token' => $order->public_token]))
 
     <h1 style="margin:0 0 8px;font-size:26px;line-height:1.25;color:#0f172a;">{{ __('mail.order_confirmation.title') }}</h1>
 
@@ -24,6 +25,8 @@
     </table>
 
     <p style="margin:0 0 24px;">{{ __('mail.order_confirmation.voucher_attached') }}</p>
+
+    <p style="margin:0 0 24px;">{{ __('mail.order_confirmation.invoice_hint') }} <a href="{{ $invoiceUrl }}" style="color:#0f766e;font-weight:bold;">{{ __('mail.order_confirmation.invoice_link') }}</a></p>
 
     @if ($ticket->calendar !== null)
         @include('emails.orders.calendar', ['calendar' => $ticket->calendar])
